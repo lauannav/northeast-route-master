@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-export type TableName = "clientes" | "motoristas" | "veiculos" | "servicos" | "orcamentos" | "pagamentos";
+export type TableName = "manutencoes" | "clientes" | "motoristas" | "veiculos" | "servicos" | "orcamentos" | "pagamentos";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Row = Record<string, any> & { id: string };
