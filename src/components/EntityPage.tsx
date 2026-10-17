@@ -22,14 +22,14 @@ export type Field = {
 type Props = {
   table: TableName;
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   fields: Field[];
   select?: string;
   orderBy?: string;
   ascending?: boolean;
   filter?: (r: Row) => boolean;
   readOnly?: boolean;
-  renderItem: (r: Row) => { title: ReactNode; subtitle?: ReactNode; badge?: string; right?: ReactNode };
+  renderItem: (r: Row) => { title: ReactNode; subtitle?: ReactNode; badge?: string | undefined; right?: ReactNode };
 };
 
 const toLocalInput = (v?: string) => {

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 export type TableName = "manutencoes" | "clientes" | "motoristas" | "veiculos" | "servicos" | "orcamentos" | "pagamentos";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type Row = Record<string, any> & { id: string };
+export type Row = any;
 
 export function useList(table: TableName, select = "*", orderBy = "created_at", ascending = false) {
   return useQuery({
