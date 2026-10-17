@@ -78,7 +78,7 @@ export function EntityPage(p: Props) {
       else if (f.type === "datetime") values[f.name] = new Date(String(raw)).toISOString();
       else values[f.name] = raw;
     }
-    if (editing) values.id = editing.id;
+    if (editing) values["id"] = editing.id;
     save.mutate(values as Partial<Row>, { onSuccess: () => setOpen(false) });
   };
 
