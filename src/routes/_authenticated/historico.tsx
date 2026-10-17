@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EntityPage } from "@/components/EntityPage";
 import { brl, dataBR } from "@/lib/crud";
-import { servicoFields } from "./agenda";
+import { servicoFields } from "@/lib/servicoFields";
 
 export const Route = createFileRoute("/_authenticated/historico")({
   head: () => ({ meta: [{ title: "Histórico de viagens — NR Transportes" }] }),
