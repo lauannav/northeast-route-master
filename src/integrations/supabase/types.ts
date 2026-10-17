@@ -14,7 +14,284 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      clientes: {
+        Row: {
+          cidade: string | null
+          created_at: string
+          documento: string | null
+          email: string | null
+          id: string
+          nome: string
+          observacoes: string | null
+          owner_id: string
+          telefone: string | null
+        }
+        Insert: {
+          cidade?: string | null
+          created_at?: string
+          documento?: string | null
+          email?: string | null
+          id?: string
+          nome: string
+          observacoes?: string | null
+          owner_id?: string
+          telefone?: string | null
+        }
+        Update: {
+          cidade?: string | null
+          created_at?: string
+          documento?: string | null
+          email?: string | null
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          owner_id?: string
+          telefone?: string | null
+        }
+        Relationships: []
+      }
+      motoristas: {
+        Row: {
+          ativo: boolean
+          cnh: string | null
+          cnh_validade: string | null
+          created_at: string
+          id: string
+          nome: string
+          observacoes: string | null
+          owner_id: string
+          telefone: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          cnh?: string | null
+          cnh_validade?: string | null
+          created_at?: string
+          id?: string
+          nome: string
+          observacoes?: string | null
+          owner_id?: string
+          telefone?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          cnh?: string | null
+          cnh_validade?: string | null
+          created_at?: string
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          owner_id?: string
+          telefone?: string | null
+        }
+        Relationships: []
+      }
+      orcamentos: {
+        Row: {
+          cliente_id: string | null
+          created_at: string
+          data_prevista: string | null
+          destino: string
+          id: string
+          observacoes: string | null
+          owner_id: string
+          passageiros: number
+          status: string
+          valor: number
+        }
+        Insert: {
+          cliente_id?: string | null
+          created_at?: string
+          data_prevista?: string | null
+          destino: string
+          id?: string
+          observacoes?: string | null
+          owner_id?: string
+          passageiros?: number
+          status?: string
+          valor?: number
+        }
+        Update: {
+          cliente_id?: string | null
+          created_at?: string
+          data_prevista?: string | null
+          destino?: string
+          id?: string
+          observacoes?: string | null
+          owner_id?: string
+          passageiros?: number
+          status?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orcamentos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pagamentos: {
+        Row: {
+          created_at: string
+          data: string
+          forma: string
+          id: string
+          observacoes: string | null
+          owner_id: string
+          servico_id: string | null
+          status: string
+          valor: number
+        }
+        Insert: {
+          created_at?: string
+          data?: string
+          forma?: string
+          id?: string
+          observacoes?: string | null
+          owner_id?: string
+          servico_id?: string | null
+          status?: string
+          valor: number
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          forma?: string
+          id?: string
+          observacoes?: string | null
+          owner_id?: string
+          servico_id?: string | null
+          status?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pagamentos_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      servicos: {
+        Row: {
+          cliente_id: string | null
+          created_at: string
+          data_ida: string
+          data_volta: string | null
+          destino: string
+          id: string
+          motorista_id: string | null
+          observacoes: string | null
+          origem: string
+          owner_id: string
+          passageiros: number
+          status: string
+          tipo: string
+          valor: number
+          veiculo_id: string | null
+        }
+        Insert: {
+          cliente_id?: string | null
+          created_at?: string
+          data_ida: string
+          data_volta?: string | null
+          destino: string
+          id?: string
+          motorista_id?: string | null
+          observacoes?: string | null
+          origem?: string
+          owner_id?: string
+          passageiros?: number
+          status?: string
+          tipo?: string
+          valor?: number
+          veiculo_id?: string | null
+        }
+        Update: {
+          cliente_id?: string | null
+          created_at?: string
+          data_ida?: string
+          data_volta?: string | null
+          destino?: string
+          id?: string
+          motorista_id?: string | null
+          observacoes?: string | null
+          origem?: string
+          owner_id?: string
+          passageiros?: number
+          status?: string
+          tipo?: string
+          valor?: number
+          veiculo_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "servicos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "servicos_motorista_id_fkey"
+            columns: ["motorista_id"]
+            isOneToOne: false
+            referencedRelation: "motoristas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "servicos_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      veiculos: {
+        Row: {
+          ano: number | null
+          capacidade: number
+          created_at: string
+          id: string
+          modelo: string
+          observacoes: string | null
+          owner_id: string
+          placa: string
+          status: string
+          tipo: string
+        }
+        Insert: {
+          ano?: number | null
+          capacidade?: number
+          created_at?: string
+          id?: string
+          modelo: string
+          observacoes?: string | null
+          owner_id?: string
+          placa: string
+          status?: string
+          tipo?: string
+        }
+        Update: {
+          ano?: number | null
+          capacidade?: number
+          created_at?: string
+          id?: string
+          modelo?: string
+          observacoes?: string | null
+          owner_id?: string
+          placa?: string
+          status?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
