@@ -58,6 +58,6 @@ export const dataBR = (v: string | null | undefined, hora = false) => {
   if (!v) return "—";
   const d = new Date(v.length === 10 ? v + "T12:00:00" : v);
   return hora
-    ? d.toLocaleString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString("pt-BR");
+    ? d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })
+    : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
 };

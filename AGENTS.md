@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Admin pages live under `src/routes/_authenticated/` and reuse `EntityPage` (config-driven CRUD) — keeps modules consistent.
+- Every app table is scoped by `owner_id = auth.uid()` RLS; roles (admin/motorista/cliente) live in `public.user_roles` with `has_role()` — first signup becomes admin, later signups default to cliente. Role-specific access is not yet enforced in pages.
