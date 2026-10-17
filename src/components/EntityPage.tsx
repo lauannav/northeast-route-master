@@ -1,0 +1,193 @@
+import { useMemo, useState, type ReactNode } from "react";
+import { Plus, Pencil, Trash2, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useList, useRemove, useSave, type Row, type TableName } from "@/lib/crud";
+import { PageHeader } from "@/components/PageHeader";
+
+export type Field = {
+  name: string;
+  label: string;
+  type?: "text" | "number" | "date" | "datetime" | "textarea" | "select" | "ref" | "checkbox" | "tel" | "email";
+  options?: { value: string; label: string }[];
+  ref?: { table: TableName; label: string };
+  required?: boolean;
+  default?: unknown;
+};
+
+type Props = {
+  table: TableName;
+  title: string;
+  subtitle?: string | undefined;
+  fields: Field[];
+  select?: string;
+  orderBy?: string;
+  ascending?: boolean;
+  filter?: (r: Row) => boolean;
+  readOnly?: boolean;
+  renderItem: (r: Row) => { title: ReactNode; subtitle?: ReactNode; badge?: string | undefined; right?: ReactNode };
+};
+
+const toLocalInput = (v?: string) => {
+  if (!v) return "";
+  const d = new Date(v);
+  const off = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - off).toISOString().slice(0, 16);
+};
+
+export function statusVariant(s?: string): "default" | "secondary" | "destructive" | "outline" {
+  if (!s) return "outline";
+  if (["concluido", "pago", "aprovado", "disponivel", "realizada"].includes(s)) return "default";
+  if (["cancelado", "recusado", "atrasado", "manutencao"].includes(s)) return "destructive";
+  return "secondary";
+}
+
+export function EntityPage(p: Props) {
+  const list = useList(p.table, p.select ?? "*", p.orderBy, p.ascending);
+  const save = useSave(p.table);
+  const remove = useRemove(p.table);
+  const [editing, setEditing] = useState<Row | null>(null);
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+
+  const rows = useMemo(() => {
+    let r = list.data ?? [];
+    if (p.filter) r = r.filter(p.filter);
+    if (q) r = r.filter((x) => JSON.stringify(x).toLowerCase().includes(q.toLowerCase()));
+    return r;
+  }, [list.data, p.filter, q]);
+
+  const openForm = (r: Row | null) => {
+    setEditing(r);
+    setOpen(true);
+  };
+
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const values: Record<string, unknown> = {};
+    for (const f of p.fields) {
+      const raw = fd.get(f.name);
+      if (f.type === "checkbox") values[f.name] = raw === "on";
+      else if (raw === null || raw === "") values[f.name] = null;
+      else if (f.type === "number") values[f.name] = Number(raw);
+      else if (f.type === "datetime") values[f.name] = new Date(String(raw)).toISOString();
+      else values[f.name] = raw;
+    }
+    if (editing) values["id"] = editing.id;
+    save.mutate(values as Partial<Row>, { onSuccess: () => setOpen(false) });
+  };
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title={p.title}
+        subtitle={p.subtitle}
+        action={!p.readOnly && (
+          <Button onClick={() => openForm(null)} size="sm"><Plus className="size-4" /> Novo</Button>
+        )}
+      />
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input placeholder="Buscar..." className="pl-9" value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+
+      {list.isLoading && <p className="text-sm text-muted-foreground">Carregando...</p>}
+      {list.error && <p className="text-sm text-destructive">{(list.error as Error).message}</p>}
+      {!list.isLoading && rows.length === 0 && (
+        <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+          Nenhum registro ainda.
+        </div>
+      )}
+
+      <ul className="space-y-2">
+        {rows.map((r) => {
+          const it = p.renderItem(r);
+          return (
+            <li key={r.id} className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="truncate font-semibold">{it.title}</span>
+                  {it.badge && <Badge variant={statusVariant(it.badge)} className="capitalize">{it.badge}</Badge>}
+                </div>
+                {it.subtitle && <div className="mt-0.5 text-sm text-muted-foreground">{it.subtitle}</div>}
+              </div>
+              {it.right && <div className="text-right text-sm font-semibold">{it.right}</div>}
+              {!p.readOnly && (
+                <div className="flex shrink-0 gap-1">
+                  <Button variant="ghost" size="icon" onClick={() => openForm(r)} aria-label="Editar"><Pencil className="size-4" /></Button>
+                  <Button variant="ghost" size="icon" aria-label="Excluir"
+                    onClick={() => confirm("Excluir este registro?") && remove.mutate(r.id)}>
+                    <Trash2 className="size-4 text-destructive" />
+                  </Button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-3xl">
+          <SheetHeader><SheetTitle>{editing ? "Editar" : "Novo"} — {p.title}</SheetTitle></SheetHeader>
+          <form onSubmit={onSubmit} className="space-y-3 px-4 pb-6">
+            {p.fields.map((f) => <FieldInput key={f.name} f={f} value={editing?.[f.name] ?? f.default} />)}
+            <Button type="submit" className="w-full" disabled={save.isPending}>
+              {save.isPending ? "Salvando..." : "Salvar"}
+            </Button>
+          </form>
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
+const selectCls = "flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
+
+function FieldInput({ f, value }: { f: Field; value: unknown }) {
+  const v = value == null ? "" : String(value);
+  let input: ReactNode;
+  switch (f.type) {
+    case "textarea":
+      input = <Textarea name={f.name} defaultValue={v} />;
+      break;
+    case "select":
+      input = (
+        <select name={f.name} defaultValue={v || f.options?.[0]?.value} className={selectCls}>
+          {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+      );
+      break;
+    case "ref":
+      input = <RefSelect f={f} value={v} />;
+      break;
+    case "checkbox":
+      input = <input type="checkbox" name={f.name} defaultChecked={value !== false} className="size-5 accent-primary" />;
+      break;
+    case "datetime":
+      input = <Input type="datetime-local" name={f.name} defaultValue={toLocalInput(v)} required={f.required} />;
+      break;
+    default:
+      input = <Input type={f.type ?? "text"} step={f.type === "number" ? "any" : undefined} name={f.name} defaultValue={v} required={f.required} />;
+  }
+  return (
+    <div className="space-y-1.5">
+      <Label>{f.label}{f.required && " *"}</Label>
+      {input}
+    </div>
+  );
+}
+
+function RefSelect({ f, value }: { f: Field; value: string }) {
+  const { data } = useList(f.ref!.table);
+  return (
+    <select name={f.name} defaultValue={value} className={selectCls} key={data?.length}>
+      <option value="">— Selecionar —</option>
+      {data?.map((r) => <option key={r.id} value={r.id}>{r[f.ref!.label]}</option>)}
+    </select>
+  );
+}

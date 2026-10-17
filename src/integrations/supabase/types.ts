@@ -50,6 +50,56 @@ export type Database = {
         }
         Relationships: []
       }
+      manutencoes: {
+        Row: {
+          created_at: string
+          custo: number
+          data: string
+          descricao: string
+          id: string
+          km: number | null
+          owner_id: string
+          proxima_data: string | null
+          status: string
+          tipo: string
+          veiculo_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          custo?: number
+          data?: string
+          descricao: string
+          id?: string
+          km?: number | null
+          owner_id?: string
+          proxima_data?: string | null
+          status?: string
+          tipo?: string
+          veiculo_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          custo?: number
+          data?: string
+          descricao?: string
+          id?: string
+          km?: number | null
+          owner_id?: string
+          proxima_data?: string | null
+          status?: string
+          tipo?: string
+          veiculo_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manutencoes_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       motoristas: {
         Row: {
           ativo: boolean
