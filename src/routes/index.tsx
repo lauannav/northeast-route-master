@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin, Phone, ShieldCheck, Bus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import logoAmarelo from "@/assets/logo-nr-amarelo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,7 +23,7 @@ function Index() {
       <section className="bg-hero-gradient px-6 pb-14 pt-10 text-hero-foreground">
         <div className="mx-auto max-w-3xl">
           <div className="flex items-center justify-between">
-            <div className="grid size-11 place-items-center rounded-xl bg-accent font-display font-bold text-accent-foreground">NR</div>
+            <img src={logoAmarelo.url} alt="NR Transportes" width={799} height={799} className="h-12 w-12 object-contain" />
             <Link to="/auth" className="text-sm font-medium underline-offset-4 hover:underline">Área do proprietário</Link>
           </div>
           <h1 className="mt-14 text-4xl font-bold leading-tight sm:text-5xl">Dos Lençóis ao Nordeste, com quem conhece a estrada.</h1>
