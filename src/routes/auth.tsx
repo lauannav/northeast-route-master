@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import logo from "@/assets/logo-nr-mark.png";
+import logo from "@/assets/logo-nr.png.asset.json";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -83,7 +83,7 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-hero-gradient p-4">
       <div className="w-full max-w-sm rounded-3xl bg-card p-6 shadow-card sm:p-8">
-        <img src={logo} alt="NR Transportes" width={658} height={421} className="mx-auto h-24 w-auto" />
+        <img src={logo.url} alt="NR Transportes" width={352} height={377} className="mx-auto h-24 w-auto" />
         <h1 className="mt-6 text-center text-xl font-bold">{titulo}</h1>
         <p className="mb-6 text-center text-sm text-muted-foreground">Painel administrativo</p>
 

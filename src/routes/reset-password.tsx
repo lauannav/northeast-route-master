@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import logo from "@/assets/logo-nr-mark.png";
+import logo from "@/assets/logo-nr.png.asset.json";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -44,7 +44,7 @@ function Page() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-hero-gradient p-4">
       <form onSubmit={submit} noValidate className="w-full max-w-sm space-y-4 rounded-3xl bg-card p-6 shadow-card">
-        <img src={logo} alt="NR Transportes" width={658} height={421} className="mx-auto h-20 w-auto" />
+        <img src={logo.url} alt="NR Transportes" width={352} height={377} className="mx-auto h-20 w-auto" />
         <h1 className="text-center text-xl font-bold">Nova senha</h1>
         <div className="space-y-1.5"><Label htmlFor="s1">Nova senha</Label><Input id="s1" name="s1" type="password" /></div>
         <div className="space-y-1.5"><Label htmlFor="s2">Confirmar senha</Label><Input id="s2" name="s2" type="password" /></div>
