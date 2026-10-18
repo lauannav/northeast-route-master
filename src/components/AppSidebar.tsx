@@ -8,6 +8,7 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
 import { supabase } from "@/integrations/supabase/client";
+import logoAmarelo from "@/assets/logo-nr-amarelo.png.asset.json";
 
 export const navItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
@@ -41,7 +42,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-3">
-          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-sidebar-primary font-display font-bold text-sidebar-primary-foreground">NR</div>
+          <img src={logoAmarelo.url} alt="NR Transportes" width={799} height={799} className="h-11 w-11 shrink-0 object-contain" />
           <div className="leading-tight group-data-[collapsible=icon]:hidden">
             <div className="font-display font-semibold">NR Transportes</div>
             <div className="text-xs opacity-70">Turismo & Fretamento</div>
