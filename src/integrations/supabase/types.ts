@@ -138,36 +138,51 @@ export type Database = {
       }
       orcamentos: {
         Row: {
+          aceito_em: string | null
+          aceito_por: string | null
           cliente_id: string | null
           created_at: string
           data_prevista: string | null
           destino: string
+          forma_cobranca: string
+          horario_saida: string
           id: string
           observacoes: string | null
+          origem: string
           owner_id: string
           passageiros: number
           status: string
           valor: number
         }
         Insert: {
+          aceito_em?: string | null
+          aceito_por?: string | null
           cliente_id?: string | null
           created_at?: string
           data_prevista?: string | null
           destino: string
+          forma_cobranca?: string
+          horario_saida?: string
           id?: string
           observacoes?: string | null
+          origem?: string
           owner_id?: string
           passageiros?: number
           status?: string
           valor?: number
         }
         Update: {
+          aceito_em?: string | null
+          aceito_por?: string | null
           cliente_id?: string | null
           created_at?: string
           data_prevista?: string | null
           destino?: string
+          forma_cobranca?: string
+          horario_saida?: string
           id?: string
           observacoes?: string | null
+          origem?: string
           owner_id?: string
           passageiros?: number
           status?: string
@@ -185,39 +200,55 @@ export type Database = {
       }
       pagamentos: {
         Row: {
+          confirmado_em: string | null
+          confirmado_por: string | null
           created_at: string
           data: string
           forma: string
           id: string
           observacoes: string | null
+          orcamento_id: string | null
           owner_id: string
           servico_id: string | null
           status: string
           valor: number
         }
         Insert: {
+          confirmado_em?: string | null
+          confirmado_por?: string | null
           created_at?: string
           data?: string
           forma?: string
           id?: string
           observacoes?: string | null
+          orcamento_id?: string | null
           owner_id?: string
           servico_id?: string | null
           status?: string
           valor: number
         }
         Update: {
+          confirmado_em?: string | null
+          confirmado_por?: string | null
           created_at?: string
           data?: string
           forma?: string
           id?: string
           observacoes?: string | null
+          orcamento_id?: string | null
           owner_id?: string
           servico_id?: string | null
           status?: string
           valor?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "pagamentos_orcamento_id_fkey"
+            columns: ["orcamento_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "pagamentos_servico_id_fkey"
             columns: ["servico_id"]
@@ -230,6 +261,8 @@ export type Database = {
       servicos: {
         Row: {
           cliente_id: string | null
+          confirmado_em: string | null
+          confirmado_por: string | null
           created_at: string
           data_ida: string
           data_volta: string | null
@@ -237,6 +270,7 @@ export type Database = {
           id: string
           motorista_id: string | null
           observacoes: string | null
+          orcamento_id: string | null
           origem: string
           owner_id: string
           passageiros: number
@@ -247,6 +281,8 @@ export type Database = {
         }
         Insert: {
           cliente_id?: string | null
+          confirmado_em?: string | null
+          confirmado_por?: string | null
           created_at?: string
           data_ida: string
           data_volta?: string | null
@@ -254,6 +290,7 @@ export type Database = {
           id?: string
           motorista_id?: string | null
           observacoes?: string | null
+          orcamento_id?: string | null
           origem?: string
           owner_id?: string
           passageiros?: number
@@ -264,6 +301,8 @@ export type Database = {
         }
         Update: {
           cliente_id?: string | null
+          confirmado_em?: string | null
+          confirmado_por?: string | null
           created_at?: string
           data_ida?: string
           data_volta?: string | null
@@ -271,6 +310,7 @@ export type Database = {
           id?: string
           motorista_id?: string | null
           observacoes?: string | null
+          orcamento_id?: string | null
           origem?: string
           owner_id?: string
           passageiros?: number
@@ -292,6 +332,13 @@ export type Database = {
             columns: ["motorista_id"]
             isOneToOne: false
             referencedRelation: "motoristas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "servicos_orcamento_id_fkey"
+            columns: ["orcamento_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos"
             referencedColumns: ["id"]
           },
           {
@@ -365,12 +412,32 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aceitar_orcamento: {
+        Args: { _forma: string; _id: string }
+        Returns: string
+      }
+      agendar_se_quitado: { Args: { _id: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      registrar_recebimento: {
+        Args: { _forma: string; _id: string; _valor: number }
+        Returns: string
+      }
+      resumo_orcamento: {
+        Args: { _id: string }
+        Returns: {
+          saldo: number
+          servico_id: string
+          status_pagamento: string
+          valor_exigido: number
+          valor_recebido: number
+          valor_total: number
+        }[]
       }
     }
     Enums: {
