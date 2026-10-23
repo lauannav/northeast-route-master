@@ -100,12 +100,64 @@ export type Database = {
           },
         ]
       }
+      motorista_autorizacoes: {
+        Row: {
+          autorizado_em: string
+          autorizado_por: string
+          fim: string
+          id: string
+          inicio: string
+          motivo: string
+          motorista_id: string
+          orcamento_id: string
+          owner_id: string
+        }
+        Insert: {
+          autorizado_em?: string
+          autorizado_por: string
+          fim: string
+          id?: string
+          inicio: string
+          motivo: string
+          motorista_id: string
+          orcamento_id: string
+          owner_id?: string
+        }
+        Update: {
+          autorizado_em?: string
+          autorizado_por?: string
+          fim?: string
+          id?: string
+          inicio?: string
+          motivo?: string
+          motorista_id?: string
+          orcamento_id?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "motorista_autorizacoes_motorista_id_fkey"
+            columns: ["motorista_id"]
+            isOneToOne: false
+            referencedRelation: "motoristas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "motorista_autorizacoes_orcamento_id_fkey"
+            columns: ["orcamento_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       motoristas: {
         Row: {
           ativo: boolean
           cnh: string | null
           cnh_validade: string | null
           created_at: string
+          disponivel: boolean
           id: string
           nome: string
           observacoes: string | null
@@ -117,6 +169,7 @@ export type Database = {
           cnh?: string | null
           cnh_validade?: string | null
           created_at?: string
+          disponivel?: boolean
           id?: string
           nome: string
           observacoes?: string | null
@@ -128,6 +181,7 @@ export type Database = {
           cnh?: string | null
           cnh_validade?: string | null
           created_at?: string
+          disponivel?: boolean
           id?: string
           nome?: string
           observacoes?: string | null
@@ -143,10 +197,12 @@ export type Database = {
           cliente_id: string | null
           created_at: string
           data_prevista: string | null
+          data_retorno: string | null
           destino: string
           forma_cobranca: string
           horario_saida: string
           id: string
+          motorista_id: string | null
           observacoes: string | null
           origem: string
           owner_id: string
@@ -160,10 +216,12 @@ export type Database = {
           cliente_id?: string | null
           created_at?: string
           data_prevista?: string | null
+          data_retorno?: string | null
           destino: string
           forma_cobranca?: string
           horario_saida?: string
           id?: string
+          motorista_id?: string | null
           observacoes?: string | null
           origem?: string
           owner_id?: string
@@ -177,10 +235,12 @@ export type Database = {
           cliente_id?: string | null
           created_at?: string
           data_prevista?: string | null
+          data_retorno?: string | null
           destino?: string
           forma_cobranca?: string
           horario_saida?: string
           id?: string
+          motorista_id?: string | null
           observacoes?: string | null
           origem?: string
           owner_id?: string
@@ -194,6 +254,13 @@ export type Database = {
             columns: ["cliente_id"]
             isOneToOne: false
             referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamentos_motorista_id_fkey"
+            columns: ["motorista_id"]
+            isOneToOne: false
+            referencedRelation: "motoristas"
             referencedColumns: ["id"]
           },
         ]
@@ -417,6 +484,10 @@ export type Database = {
         Returns: string
       }
       agendar_se_quitado: { Args: { _id: string }; Returns: string }
+      autorizar_motorista_indisponivel: {
+        Args: { _motivo: string; _orcamento: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -438,6 +509,30 @@ export type Database = {
           valor_recebido: number
           valor_total: number
         }[]
+      }
+      situacao_motorista: {
+        Args: {
+          _fim: string
+          _inicio: string
+          _motorista: string
+          _orcamento?: string
+          _servico?: string
+        }
+        Returns: {
+          autorizado: boolean
+          conflito: boolean
+          disponivel: boolean
+        }[]
+      }
+      validar_atribuicao_motorista: {
+        Args: {
+          _fim: string
+          _inicio: string
+          _motorista: string
+          _orcamento?: string
+          _servico?: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
