@@ -29,6 +29,13 @@
       "when": 1792456942161,
       "tag": "0003_orcamento_entrada",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792717837450,
+      "tag": "0004_orcamento_motorista_disponibilidade",
+      "breakpoints": true
     }
   ]
 }
