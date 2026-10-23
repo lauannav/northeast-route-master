@@ -1,5 +1,10 @@
 # Offline operation
 
+# Disponibilidade do motorista nos orçamentos
+- [ ] Associar motorista opcional e retorno ao orçamento; validar disponibilidade, permissões e conflitos no banco.
+- [ ] Mostrar seleção, situação atual e conflitos nos formulários e cards, atualizando automaticamente.
+- [ ] Testar ausência de motorista, disponível, indisponível, conflitos, mudança de status e confirmação com nova verificação.
+
 # Layout de Orçamentos
 - [x] Reorganizar cards e resumo financeiro sem alterar registros ou lógica.
 - [x] Conferir os dois cenários financeiros e o layout no computador e celular (testes de cálculo e exemplos temporários no navegador; conta real sem registros).
