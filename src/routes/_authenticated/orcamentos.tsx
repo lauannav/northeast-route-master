@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EntityPage } from "@/components/EntityPage";
 import { OrcamentoPagamento } from "@/components/OrcamentoPagamento";
-import { brl, dataBR } from "@/lib/crud";
+import { dataBR } from "@/lib/crud";
 import { statusOrcamento, formaCobranca } from "@/lib/options";
 
 export const Route = createFileRoute("/_authenticated/orcamentos")({
