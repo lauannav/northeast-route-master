@@ -37,28 +37,36 @@ export function OrcamentoPagamento({ o }: { o: Row }) {
   if (!r) return null;
   const aceito = o.status === "aceito";
   return (
-    <div className="mt-2 space-y-2 rounded-xl bg-muted/50 p-3 text-xs text-foreground" onClick={(e) => e.stopPropagation()}>
-      <div className="grid grid-cols-2 gap-1">
-        <span>Contratado: <b>{brl(r.valor_total)}</b></span>
-        <span>Exigido ({o.forma_cobranca === "integral" ? "100%" : "50%"}): <b>{brl(r.valor_exigido)}</b></span>
-        <span>Recebido: <b>{brl(r.valor_recebido)}</b></span>
-        <span>Saldo: <b>{brl(r.saldo)}</b></span>
-      </div>
-      <div>Pagamento: <b>{statusLabel[r.status_pagamento] ?? r.status_pagamento}</b> · Serviço: <b>{r.servico_id ? "Agendado" : "Ainda não agendado"}</b></div>
+    <div className="mt-4 min-w-0 space-y-4 border-t pt-4 text-sm text-foreground" onClick={(e) => e.stopPropagation()}>
+      <dl className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+        {[
+          ["Valor contratado", brl(r.valor_total)],
+          [`Entrada exigida (${o.forma_cobranca === "integral" ? "100%" : "50%"})`, brl(r.valor_exigido)],
+          ["Total recebido", brl(r.valor_recebido)],
+          ["Saldo pendente", brl(r.saldo)],
+          ["Status do pagamento", statusLabel[r.status_pagamento] ?? r.status_pagamento],
+          ["Status do serviço", r.servico_id ? "Agendado" : "Ainda não agendado"],
+        ].map(([label, value]) => (
+          <div key={label} className="min-w-0 space-y-1">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="m-0 break-words text-base font-semibold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
       {!aceito && !["recusado", "cancelado", "expirado"].includes(o.status) && (
-        <div className="flex flex-wrap gap-2">
+        <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
           <Button size="sm" disabled={busy} onClick={() => run(() => supabase.rpc("aceitar_orcamento", { _id: o.id, _forma: "entrada_50" }), "Aceito com entrada de 50%.")}>Aceitar · entrada 50%</Button>
           <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => supabase.rpc("aceitar_orcamento", { _id: o.id, _forma: "integral" }), "Aceito com pagamento integral.")}>Aceitar · integral</Button>
         </div>
       )}
       {aceito && Number(r.saldo) > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Input className="h-9 w-28" inputMode="decimal" placeholder={String(Math.max(Number(r.valor_exigido) - Number(r.valor_recebido), 0) || r.saldo)}
+        <div className="grid min-w-0 grid-cols-1 items-center gap-2 sm:grid-cols-2">
+          <Input className="h-10 min-w-0 w-full" aria-label="Valor do recebimento" inputMode="decimal" placeholder={String(Math.max(Number(r.valor_exigido) - Number(r.valor_recebido), 0) || r.saldo)}
             value={valor} onChange={(e) => setValor(e.target.value)} />
-          <select className="h-9 rounded-md border bg-background px-2" value={forma} onChange={(e) => setForma(e.target.value)}>
+          <select aria-label="Forma de recebimento" className="h-10 min-w-0 w-full rounded-md border bg-background px-2" value={forma} onChange={(e) => setForma(e.target.value)}>
             {formasPagamento.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
           </select>
-          <Button size="sm" disabled={busy || !valor} onClick={() => run(() => supabase.rpc("registrar_recebimento", { _id: o.id, _valor: Number(valor.replace(",", ".")), _forma: forma }), "Recebimento registrado.")}>Registrar recebimento</Button>
+          <Button className="sm:col-span-2" size="sm" disabled={busy || !valor} onClick={() => run(() => supabase.rpc("registrar_recebimento", { _id: o.id, _valor: Number(valor.replace(",", ".")), _forma: forma }), "Recebimento registrado.")}>Registrar recebimento</Button>
         </div>
       )}
       {aceito && !r.servico_id && !o.data_prevista && <p className="text-destructive">Informe a data de saída para agendar automaticamente.</p>}

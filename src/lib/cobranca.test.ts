@@ -8,9 +8,11 @@ describe("cobrança de orçamento", () => {
     expect(c.saldo).toBe(500);
     expect(c.status).toBe("parcial");
   });
-  it("pagamento integral exige R$ 1.000 e zera o saldo", () => {
-    const c = calcCobranca(1000, "integral", 1000);
-    expect(c.exigido).toBe(1000);
+  it("pagamento integral de R$ 2.000 exige R$ 2.000 e zera o saldo", () => {
+    const c = calcCobranca(2000, "integral", 2000);
+    expect(c.total).toBe(2000);
+    expect(c.recebido).toBe(2000);
+    expect(c.exigido).toBe(2000);
     expect(c.saldo).toBe(0);
     expect(c.status).toBe("pago");
   });
