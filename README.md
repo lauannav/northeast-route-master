@@ -160,9 +160,9 @@ Possíveis áreas de evolução:
 
 Projeto desenvolvido para a NR Transportes com auxílio do Lovable, utilizando tecnologias modernas para aplicações web.
 
-Empresa: NR Transportes
-Localização: São Luís, Maranhão, Brasil
-Projeto: Northeast Route Master
+- Empresa: NR Transportes
+- Localização: São Luís, Maranhão, Brasil
+- Projeto: Northeast Route Master
 
 ## 📄 Licença
 
