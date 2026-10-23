@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EntityPage } from "@/components/EntityPage";
 
 export const Route = createFileRoute("/_authenticated/clientes")({
-  head: () => ({ meta: [{ title: "Clientes e agências — NR Transportes" }] }),
+  head: () => ({ meta: [{ title: "Clientes e agências — NR Transportes" }, { name: "description", content: "Cadastro de clientes e agências de turismo da NR Transportes." }, { property: "og:title", content: "Clientes e agências — NR Transportes" }, { property: "og:description", content: "Cadastro de clientes e agências de turismo da NR Transportes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 

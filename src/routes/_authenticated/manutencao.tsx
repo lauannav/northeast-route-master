@@ -4,7 +4,7 @@ import { brl, dataBR } from "@/lib/crud";
 import { statusManutencao, tipoManutencao } from "@/lib/options";
 
 export const Route = createFileRoute("/_authenticated/manutencao")({
-  head: () => ({ meta: [{ title: "Manutenção — NR Transportes" }] }),
+  head: () => ({ meta: [{ title: "Manutenção — NR Transportes" }, { name: "description", content: "Revisões, reparos e custos da frota da NR Transportes." }, { property: "og:title", content: "Manutenção — NR Transportes" }, { property: "og:description", content: "Revisões, reparos e custos da frota da NR Transportes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 

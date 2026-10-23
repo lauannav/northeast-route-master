@@ -3,7 +3,7 @@ import { EntityPage } from "@/components/EntityPage";
 import { statusVeiculo, tipoVeiculo } from "@/lib/options";
 
 export const Route = createFileRoute("/_authenticated/veiculos")({
-  head: () => ({ meta: [{ title: "Veículos — NR Transportes" }] }),
+  head: () => ({ meta: [{ title: "Veículos — NR Transportes" }, { name: "description", content: "Cadastro e disponibilidade dos veículos da NR Transportes." }, { property: "og:title", content: "Veículos — NR Transportes" }, { property: "og:description", content: "Cadastro e disponibilidade dos veículos da NR Transportes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 

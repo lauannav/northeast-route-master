@@ -3,7 +3,7 @@ import { EntityPage } from "@/components/EntityPage";
 import { dataBR } from "@/lib/crud";
 
 export const Route = createFileRoute("/_authenticated/motoristas")({
-  head: () => ({ meta: [{ title: "Motoristas — NR Transportes" }] }),
+  head: () => ({ meta: [{ title: "Motoristas — NR Transportes" }, { name: "description", content: "Cadastro e documentação dos motoristas da NR Transportes." }, { property: "og:title", content: "Motoristas — NR Transportes" }, { property: "og:description", content: "Cadastro e documentação dos motoristas da NR Transportes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 
