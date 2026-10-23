@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
-  head: () => ({ meta: [{ title: "Configurações — NR Transportes" }] }),
+  head: () => ({ meta: [{ title: "Configurações — NR Transportes" }, { name: "description", content: "Configurações da conta e senha da NR Transportes." }, { property: "og:title", content: "Configurações — NR Transportes" }, { property: "og:description", content: "Configurações da conta e senha da NR Transportes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 

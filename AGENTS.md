@@ -11,4 +11,5 @@
 
 ## Architecture
 - Admin pages live under `src/routes/_authenticated/` and reuse `EntityPage` (config-driven CRUD) — keeps modules consistent.
+- EntityPage supports an opt-in stacked layout for budgets, placing actions in the header and details below at full width — prevents payment summaries from competing with edit/delete controls without changing other modules.
 - Every app table is scoped by `owner_id = auth.uid()` RLS; roles (admin/motorista/cliente) live in `public.user_roles` with `has_role()` — first signup becomes admin, later signups default to cliente. Role-specific access is not yet enforced in pages.

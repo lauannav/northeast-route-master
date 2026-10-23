@@ -4,7 +4,7 @@ import { brl, dataBR, useList } from "@/lib/crud";
 import { formasPagamento, statusPagamento } from "@/lib/options";
 
 export const Route = createFileRoute("/_authenticated/financeiro")({
-  head: () => ({ meta: [{ title: "Financeiro — NR Transportes" }] }),
+  head: () => ({ meta: [{ title: "Financeiro — NR Transportes" }, { name: "description", content: "Controle de pagamentos e recebimentos da NR Transportes." }, { property: "og:title", content: "Financeiro — NR Transportes" }, { property: "og:description", content: "Controle de pagamentos e recebimentos da NR Transportes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 

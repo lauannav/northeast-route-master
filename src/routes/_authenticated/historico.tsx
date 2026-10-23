@@ -4,7 +4,7 @@ import { brl, dataBR } from "@/lib/crud";
 import { servicoFields } from "@/lib/servicoFields";
 
 export const Route = createFileRoute("/_authenticated/historico")({
-  head: () => ({ meta: [{ title: "Histórico de viagens — NR Transportes" }] }),
+  head: () => ({ meta: [{ title: "Histórico de viagens — NR Transportes" }, { name: "description", content: "Histórico de viagens concluídas e canceladas da NR Transportes." }, { property: "og:title", content: "Histórico de viagens — NR Transportes" }, { property: "og:description", content: "Histórico de viagens concluídas e canceladas da NR Transportes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 

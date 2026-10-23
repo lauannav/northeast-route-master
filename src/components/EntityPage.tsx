@@ -29,6 +29,7 @@ type Props = {
   ascending?: boolean;
   filter?: (r: Row) => boolean;
   readOnly?: boolean;
+  layout?: "row" | "stacked";
   renderItem: (r: Row) => { title: ReactNode; subtitle?: ReactNode; badge?: string | undefined; right?: ReactNode };
 };
 
@@ -108,13 +109,14 @@ export function EntityPage(p: Props) {
         {rows.map((r) => {
           const it = p.renderItem(r);
           return (
-            <li key={r.id} className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card">
+            <li key={r.id} className={p.layout === "stacked" ? "min-w-0 rounded-2xl bg-card p-4 shadow-card" : "flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card"}>
+              <div className={p.layout === "stacked" ? "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-3" : "contents"}>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate font-semibold">{it.title}</span>
+                <div className={p.layout === "stacked" ? "flex min-w-0 flex-col items-start gap-2" : "flex flex-wrap items-center gap-2"}>
+                  <span className={p.layout === "stacked" ? "max-w-full break-words font-semibold" : "truncate font-semibold"}>{it.title}</span>
                   {it.badge && <Badge variant={statusVariant(it.badge)} className="capitalize">{it.badge}</Badge>}
                 </div>
-                {it.subtitle && <div className="mt-0.5 text-sm text-muted-foreground">{it.subtitle}</div>}
+                {p.layout !== "stacked" && it.subtitle && <div className="mt-0.5 text-sm text-muted-foreground">{it.subtitle}</div>}
               </div>
               {it.right && <div className="text-right text-sm font-semibold">{it.right}</div>}
               {!p.readOnly && (
@@ -126,6 +128,8 @@ export function EntityPage(p: Props) {
                   </Button>
                 </div>
               )}
+              </div>
+              {p.layout === "stacked" && it.subtitle && <div className="mt-4 min-w-0 text-sm text-muted-foreground">{it.subtitle}</div>}
             </li>
           );
         })}
@@ -183,11 +187,17 @@ function FieldInput({ f, value }: { f: Field; value: unknown }) {
 }
 
 function RefSelect({ f, value }: { f: Field; value: string }) {
-  const { data } = useList(f.ref!.table);
+  const ref = f.ref;
+  if (!ref) return null;
+  return <ReferenceOptions f={f} value={value} refTable={ref.table} refLabel={ref.label} />;
+}
+
+function ReferenceOptions({ f, value, refTable, refLabel }: { f: Field; value: string; refTable: TableName; refLabel: string }) {
+  const { data } = useList(refTable);
   return (
     <select name={f.name} defaultValue={value} className={selectCls} key={data?.length}>
       <option value="">— Selecionar —</option>
-      {data?.map((r) => <option key={r.id} value={r.id}>{r[f.ref!.label]}</option>)}
+      {data?.map((r) => <option key={r.id} value={r.id}>{r[refLabel]}</option>)}
     </select>
   );
 }

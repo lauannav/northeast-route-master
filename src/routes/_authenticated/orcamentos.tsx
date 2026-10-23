@@ -1,17 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EntityPage } from "@/components/EntityPage";
 import { OrcamentoPagamento } from "@/components/OrcamentoPagamento";
-import { brl, dataBR } from "@/lib/crud";
+import { dataBR } from "@/lib/crud";
 import { statusOrcamento, formaCobranca } from "@/lib/options";
 
 export const Route = createFileRoute("/_authenticated/orcamentos")({
-  head: () => ({ meta: [{ title: "Orçamentos — NR Transportes" }] }),
+  head: () => ({ meta: [
+    { title: "Orçamentos — NR Transportes" },
+    { name: "description", content: "Orçamentos de viagens, recebimentos e agendamento de serviços da NR Transportes." },
+    { property: "og:title", content: "Orçamentos — NR Transportes" },
+    { property: "og:description", content: "Acompanhe valores contratados, entradas e saldos de viagens da NR Transportes." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: Page,
 });
 
 function Page() {
   return (
-    <EntityPage table="orcamentos" title="Orçamentos" select="*, clientes(nome)"
+    <EntityPage table="orcamentos" title="Orçamentos" layout="stacked" select="*, clientes(nome)"
       fields={[
         { name: "origem", label: "Origem", default: "São Luís" },
         { name: "destino", label: "Destino", required: true },
@@ -24,9 +31,16 @@ function Page() {
         { name: "status", label: "Status do orçamento", type: "select", options: statusOrcamento, default: "rascunho" },
         { name: "observacoes", label: "Observações", type: "textarea" },
       ]}
-      renderItem={(r) => ({ title: r.destino, badge: r.status, right: brl(r.valor),
+      renderItem={(r) => ({ title: r.destino, badge: r.status,
         subtitle: <>
-          {`${r.clientes?.nome ?? "Sem cliente"} · ${dataBR(r.data_prevista)} ${String(r.horario_saida ?? "").slice(0, 5)} · ${r.passageiros} pax`}
+          <dl className="min-w-0 space-y-1.5">
+            {[
+              ["Cliente / agência", r.clientes?.nome ?? "Sem cliente"],
+              ["Data de saída", dataBR(r.data_prevista)],
+              ["Horário de saída", String(r.horario_saida ?? "").slice(0, 5) || "—"],
+              ["Passageiros", r.passageiros ?? "—"],
+            ].map(([label, value]) => <div key={label} className="min-w-0 break-words"><dt className="inline">{label}: </dt><dd className="m-0 inline font-medium text-foreground">{value}</dd></div>)}
+          </dl>
           <OrcamentoPagamento o={r} />
         </> })} />
   );

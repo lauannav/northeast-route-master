@@ -5,7 +5,7 @@ import { servicoFields } from "@/lib/servicoFields";
 
 
 export const Route = createFileRoute("/_authenticated/agenda")({
-  head: () => ({ meta: [{ title: "Agenda de serviços — NR Transportes" }] }),
+  head: () => ({ meta: [{ title: "Agenda de serviços — NR Transportes" }, { name: "description", content: "Agenda de viagens e serviços turísticos da NR Transportes." }, { property: "og:title", content: "Agenda de serviços — NR Transportes" }, { property: "og:description", content: "Agenda de viagens e serviços turísticos da NR Transportes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 
