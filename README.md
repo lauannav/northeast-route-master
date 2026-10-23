@@ -2,7 +2,7 @@
 
 Sistema de gestão para transporte turístico e fretamento intermunicipal de passageiros, desenvolvido para a empresa NR Transportes, localizada em São Luís, Maranhão, Brasil.
 
-[**Acessar aplicação**](https://northeast-route-master.lovable.app) · [**Desenvolver no Lovable**](https://lovable.dev/projects/18edaf1b-db2b-5ae2-b125-89e663483cf5)
+[**NR Transportes — Aplicativo Mobile**](#aplicativo-mobile) · [**Desenvolver no Lovable**](https://lovable.dev/projects/18edaf1b-db2b-5ae2-b125-89e663483cf5)
 
 ## 📋 Sobre o projeto
 
@@ -11,6 +11,13 @@ A **NR Transportes** é uma empresa com aproximadamente 20 anos de atuação no 
 O projeto **Northeast Route Master** tem como objetivo centralizar e digitalizar a gestão operacional e financeira da empresa, substituindo controles dispersos em conversas de WhatsApp, calendários e anotações manuais por um sistema organizado e acessível.
 
 A aplicação é projetada com foco na rotina do proprietário, na organização dos serviços e na comunicação com clientes e motoristas.
+
+## 📱 Aplicativo Mobile
+
+O NR Transportes está sendo desenvolvido para oferecer uma experiência mobile voltada à gestão de transporte turístico e fretamento de passageiros.
+O acesso ao aplicativo será disponibilizado após a conclusão do desenvolvimento e a preparação para distribuição.
+
+**Status:** Em desenvolvimento.
 
 ## 🎯 Objetivos
 
