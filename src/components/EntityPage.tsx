@@ -30,6 +30,8 @@ type Props = {
   filter?: (r: Row) => boolean;
   readOnly?: boolean;
   layout?: "row" | "stacked";
+  /** Overrides the default confirm-and-delete behaviour. */
+  onDelete?: (r: Row) => void;
   renderItem: (r: Row) => { title: ReactNode; subtitle?: ReactNode; badge?: string | undefined; right?: ReactNode };
 };
 
@@ -123,7 +125,7 @@ export function EntityPage(p: Props) {
                 <div className="flex shrink-0 gap-1">
                   <Button variant="ghost" size="icon" onClick={() => openForm(r)} aria-label="Editar"><Pencil className="size-4" /></Button>
                   <Button variant="ghost" size="icon" aria-label="Excluir"
-                    onClick={() => confirm("Excluir este registro?") && remove.mutate(r.id)}>
+                    onClick={() => p.onDelete ? p.onDelete(r) : confirm("Excluir este registro?") && remove.mutate(r.id)}>
                     <Trash2 className="size-4 text-destructive" />
                   </Button>
                 </div>
