@@ -32,6 +32,10 @@ type Props = {
   layout?: "row" | "stacked";
   /** Overrides the default confirm-and-delete behaviour. */
   onDelete?: (r: Row) => void;
+  /** Extra custom inputs rendered after the fields; receives the live form values. */
+  renderExtra?: (values: Row, editing: Row | null) => ReactNode;
+  /** Names of extra inputs (from renderExtra) to include when saving. */
+  extraFields?: string[];
   renderItem: (r: Row) => { title: ReactNode; subtitle?: ReactNode; badge?: string | undefined; right?: ReactNode };
 };
 
@@ -56,6 +60,7 @@ export function EntityPage(p: Props) {
   const [editing, setEditing] = useState<Row | null>(null);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [vals, setVals] = useState<Row>({});
 
   const rows = useMemo(() => {
     let r = list.data ?? [];
@@ -66,6 +71,7 @@ export function EntityPage(p: Props) {
 
   const openForm = (r: Row | null) => {
     setEditing(r);
+    setVals(r ?? Object.fromEntries(p.fields.map((f) => [f.name, f.default ?? null])));
     setOpen(true);
   };
 
@@ -81,6 +87,7 @@ export function EntityPage(p: Props) {
       else if (f.type === "datetime") values[f.name] = new Date(String(raw)).toISOString();
       else values[f.name] = raw;
     }
+    for (const n of p.extraFields ?? []) { const raw = fd.get(n); values[n] = raw === null || raw === "" ? null : raw; }
     if (editing) values["id"] = editing.id;
     save.mutate(values as Partial<Row>, { onSuccess: () => setOpen(false) });
   };
@@ -140,8 +147,10 @@ export function EntityPage(p: Props) {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-3xl">
           <SheetHeader><SheetTitle>{editing ? "Editar" : "Novo"} — {p.title}</SheetTitle></SheetHeader>
-          <form onSubmit={onSubmit} className="space-y-3 px-4 pb-6">
+          <form onSubmit={onSubmit} className="space-y-3 px-4 pb-6"
+            onChange={(e) => { const fd = new FormData(e.currentTarget); const v: Row = {}; for (const f of p.fields) { const raw = fd.get(f.name); v[f.name] = raw === "" || raw === null ? null : f.type === "datetime" ? new Date(String(raw)).toISOString() : raw; } setVals(v); }}>
             {p.fields.map((f) => <FieldInput key={f.name} f={f} value={editing?.[f.name] ?? f.default} />)}
+            {p.renderExtra?.(vals, editing)}
             <Button type="submit" className="w-full" disabled={save.isPending}>
               {save.isPending ? "Salvando..." : "Salvar"}
             </Button>

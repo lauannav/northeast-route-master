@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { EntityPage } from "@/components/EntityPage";
+import { MotoristaForm, OrcamentoMotorista, useMotoristaUpdates } from "@/components/OrcamentoMotorista";
 import { OrcamentoPagamento } from "@/components/OrcamentoPagamento";
 import { useExcluirOrcamento } from "@/components/OrcamentoExcluir";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/orcamentos")({
 function Page() {
   const [arquivados, setArquivados] = useState(false);
   const excluir = useExcluirOrcamento();
+  useMotoristaUpdates();
   return (
     <div className="space-y-3">
     <div className="flex gap-2" role="group" aria-label="Filtro de orçamentos">
@@ -30,6 +32,8 @@ function Page() {
     </div>
     <EntityPage table="orcamentos" title={arquivados ? "Orçamentos arquivados" : "Orçamentos"} layout="stacked" select="*, clientes(nome)"
       filter={(r) => arquivados ? r.status === "arquivado" : r.status !== "arquivado"}
+      extraFields={["motorista_id"]}
+      renderExtra={(v, ed) => <MotoristaForm values={v} editing={ed} />}
       onDelete={(r) => void excluir.pedir(r)}
       fields={[
         { name: "origem", label: "Origem", default: "São Luís" },
@@ -37,6 +41,7 @@ function Page() {
         { name: "cliente_id", label: "Cliente / agência", type: "ref", ref: { table: "clientes", label: "nome" } },
         { name: "data_prevista", label: "Data de saída", type: "date" },
         { name: "horario_saida", label: "Horário de saída (HH:MM)", default: "08:00" },
+        { name: "data_retorno", label: "Retorno (data e hora)", type: "datetime" },
         { name: "passageiros", label: "Passageiros", type: "number", default: 1 },
         { name: "valor", label: "Valor total (R$)", type: "number" },
         { name: "forma_cobranca", label: "Forma de pagamento", type: "select", options: formaCobranca, default: "entrada_50" },
@@ -53,6 +58,7 @@ function Page() {
               ["Passageiros", r.passageiros ?? "—"],
             ].map(([label, value]) => <div key={label} className="min-w-0 break-words"><dt className="inline">{label}: </dt><dd className="m-0 inline font-medium text-foreground">{value}</dd></div>)}
           </dl>
+          <OrcamentoMotorista o={r} />
           <OrcamentoPagamento o={r} />
         </> })} />
     {excluir.dialog}
