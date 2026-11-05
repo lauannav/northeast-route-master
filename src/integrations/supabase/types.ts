@@ -485,7 +485,7 @@ export type Database = {
       }
       agendar_se_quitado: { Args: { _id: string }; Returns: string }
       autorizar_motorista_indisponivel: {
-        Args: { _motivo: string; _orcamento: string }
+        Args: { _motivo: string; _motorista?: string; _orcamento: string }
         Returns: undefined
       }
       has_role: {
