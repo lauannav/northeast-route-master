@@ -17,7 +17,7 @@ function Page() {
       fields={servicoFields}
       renderItem={(r) => ({
         title: `${r.origem} → ${r.destino}`, badge: r.status, right: brl(r.valor),
-        subtitle: <>{dataBR(r.data_ida, true)} · {r.passageiros} pax{r.clientes ? ` · ${r.clientes.nome}` : ""}{r.motoristas ? ` · 🚐 ${r.motoristas.nome}` : ""}</>,
+        subtitle: <>{dataBR(r.data_ida, true)} · {r.passageiros} pax{r.clientes ? ` · ${r.clientes.nome}` : ""}{` · Motorista: ${r.motoristas?.nome ?? "não atribuído"}`}</>,
       })} />
   );
 }

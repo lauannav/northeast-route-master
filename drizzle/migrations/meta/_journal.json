@@ -50,6 +50,13 @@
       "when": 1793388938172,
       "tag": "0006_orcamento_exclusao_definer",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793872822288,
+      "tag": "0007_autorizar_motorista_com_selecao",
+      "breakpoints": true
     }
   ]
 }
