@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { EntityPage } from "@/components/EntityPage";
 import { OrcamentoPagamento } from "@/components/OrcamentoPagamento";
+import { useExcluirOrcamento } from "@/components/OrcamentoExcluir";
+import { Button } from "@/components/ui/button";
 import { dataBR } from "@/lib/crud";
 import { statusOrcamento, formaCobranca } from "@/lib/options";
 
@@ -17,8 +20,17 @@ export const Route = createFileRoute("/_authenticated/orcamentos")({
 });
 
 function Page() {
+  const [arquivados, setArquivados] = useState(false);
+  const excluir = useExcluirOrcamento();
   return (
-    <EntityPage table="orcamentos" title="Orçamentos" layout="stacked" select="*, clientes(nome)"
+    <div className="space-y-3">
+    <div className="flex gap-2" role="group" aria-label="Filtro de orçamentos">
+      <Button size="sm" variant={arquivados ? "outline" : "default"} onClick={() => setArquivados(false)}>Ativos</Button>
+      <Button size="sm" variant={arquivados ? "default" : "outline"} onClick={() => setArquivados(true)}>Arquivados</Button>
+    </div>
+    <EntityPage table="orcamentos" title={arquivados ? "Orçamentos arquivados" : "Orçamentos"} layout="stacked" select="*, clientes(nome)"
+      filter={(r) => arquivados ? r.status === "arquivado" : r.status !== "arquivado"}
+      onDelete={(r) => void excluir.pedir(r)}
       fields={[
         { name: "origem", label: "Origem", default: "São Luís" },
         { name: "destino", label: "Destino", required: true },
@@ -43,5 +55,7 @@ function Page() {
           </dl>
           <OrcamentoPagamento o={r} />
         </> })} />
+    {excluir.dialog}
+    </div>
   );
 }
