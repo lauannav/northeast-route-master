@@ -49,11 +49,12 @@ export function MotoristaForm({ values, editing }: { values: Row; editing: Row |
     <Label htmlFor="orcamento-motorista">Motorista</Label>
     <select id="orcamento-motorista" name="motorista_id" value={selected} onChange={e => setSelected(e.target.value)} className="h-10 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm">
       <option value="">Não atribuído</option>
-      {drivers.data?.map(d => <option key={d.id} value={d.id} disabled={(!d.ativo || !d.disponivel) && d.id !== selected}>{d.nome} · {d.telefone || "Sem telefone"} · {d.ativo && d.disponivel ? "Disponível" : "Indisponível"}</option>)}
+      {drivers.data?.map(d => <option key={d.id} value={d.id}>{d.nome} · {d.telefone || "Sem telefone"} · {d.ativo && d.disponivel ? "Disponível" : "Indisponível"}</option>)}
     </select>
     {driver && <Estado disponivel={driver.ativo && driver.disponivel} />}
     {warning && <p role="alert" className="text-sm text-destructive">{warning}</p>}
     {selected && !warning && <p className="text-sm text-muted-foreground">Sem conflito no período informado.</p>}
+    {editing && driver && !(driver.ativo && driver.disponivel) && status.data && !status.data.conflito && !status.data.autorizado && <AutorizarExcecao orcamento={editing.id} motorista={selected} />}
   </div>;
 }
 
@@ -102,4 +103,27 @@ export function OrcamentoMotorista({ o }: { o: Row }) {
       <Button variant="outline" size="sm" disabled={busy || !checked || motivo.trim().length < 10 || !status.data || status.data.conflito} onClick={authorize}>Autorizar substituição</Button>
     </div>}
   </section>;
+}
+
+/** Admin-only exception for an unavailable driver: requires a justification, recorded by the backend. */
+function AutorizarExcecao({ orcamento, motorista }: { orcamento: string; motorista: string }) {
+  const qc = useQueryClient();
+  const [motivo, setMotivo] = useState("");
+  const [checked, setChecked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function authorize() {
+    setBusy(true);
+    const { error } = await supabase.rpc("autorizar_motorista_indisponivel", { _orcamento: orcamento, _motivo: motivo, _motorista: motorista });
+    setBusy(false);
+    if (error) return void toast.error(error.message);
+    toast.success("Exceção autorizada e registrada. O motorista foi atribuído.");
+    void qc.invalidateQueries();
+  }
+  return <div className="space-y-2 rounded-md border border-dashed p-3">
+    <p className="text-sm">Somente o administrador pode autorizar um motorista indisponível. Vale para a data e os horários já salvos neste orçamento.</p>
+    <Label htmlFor="motivo-excecao">Justificativa (mínimo 10 caracteres)</Label>
+    <Input id="motivo-excecao" value={motivo} onChange={e => setMotivo(e.target.value)} />
+    <div className="flex items-start gap-2"><Checkbox id="verificado-excecao" checked={checked} onCheckedChange={v => setChecked(v === true)} /><Label htmlFor="verificado-excecao">Verifiquei a situação e autorizo esta exceção.</Label></div>
+    <Button type="button" variant="outline" size="sm" disabled={busy || !checked || motivo.trim().length < 10} onClick={authorize}>Autorizar exceção</Button>
+  </div>;
 }
