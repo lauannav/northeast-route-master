@@ -1,14 +1,14 @@
 # Offline operation
 
 # Complemento da Etapa 2
-- [ ] Sincronizar motorista da Agenda com o orçamento na mesma operação.
-- [ ] Mostrar disponibilidade na seleção da Agenda.
-- [ ] Criar orçamento sem atribuição inválida e registrar exceção explícita.
-- [ ] Executar testes funcionais isolados e regressões financeiras.
+- [x] Sincronizar motorista da Agenda com o orçamento na mesma operação.
+- [x] Mostrar disponibilidade na seleção da Agenda.
+- [x] Criar orçamento sem atribuição inválida e registrar exceção explícita.
+- [x] Executar testes funcionais isolados e regressões financeiras.
 
 # Disponibilidade do motorista nos orçamentos
-- [ ] Associar motorista opcional e retorno ao orçamento; validar disponibilidade, permissões e conflitos no banco.
-- [ ] Mostrar seleção, situação atual e conflitos nos formulários e cards, atualizando automaticamente.
+- [x] Associar motorista opcional e retorno ao orçamento; validar disponibilidade, permissões e conflitos no banco.
+- [x] Mostrar seleção, situação atual e conflitos nos formulários e cards, atualizando automaticamente.
 - [ ] Testar ausência de motorista, disponível, indisponível, conflitos, mudança de status e confirmação com nova verificação.
 
 # Layout de Orçamentos

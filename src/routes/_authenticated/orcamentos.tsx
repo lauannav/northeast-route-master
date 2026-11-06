@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { type Row } from "@/lib/crud";
+import { validarPedidoExcecao } from "@/lib/motorista";
 
 export const Route = createFileRoute("/_authenticated/orcamentos")({
   head: () => ({ meta: [
@@ -31,7 +32,7 @@ function Page() {
   async function salvar(values: Row) {
     const { id, excecao_motorista, excecao_motivo, excecao_confirmada, ...record } = values;
     try {
-      if (excecao_motorista && (excecao_confirmada !== "sim" || String(excecao_motivo ?? "").trim().length < 10)) throw new Error("Informe ao menos 10 caracteres e confirme explicitamente a autorização.");
+      if (excecao_motorista && !validarPedidoExcecao(String(excecao_motivo ?? ""), excecao_confirmada === "sim")) throw new Error("Informe ao menos 10 caracteres e confirme explicitamente a autorização.");
       if (excecao_motorista) record.motorista_id = null;
       const result = id
         ? await supabase.from("orcamentos").update(record).eq("id", id).select("id").single()
