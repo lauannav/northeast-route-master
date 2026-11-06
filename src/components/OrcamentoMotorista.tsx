@@ -21,12 +21,12 @@ export function useMotoristaUpdates() {
   }, [qc]);
 }
 
-function useSituacao(id: string | null, inicio: string | null, fim: string | null, orcamento: string | null) {
+function useSituacao(id: string | null, inicio: string | null, fim: string | null, orcamento: string | null, servico: string | null = null) {
   return useQuery({
-    queryKey: ["situacao_motorista", id, inicio, fim, orcamento], enabled: Boolean(id && inicio && fim), staleTime: 0,
+    queryKey: ["situacao_motorista", id, inicio, fim, orcamento, servico], enabled: Boolean(id && inicio && fim), staleTime: 0,
     queryFn: async () => {
       if (!id || !inicio || !fim) return null;
-      const { data, error } = await supabase.rpc("situacao_motorista", { _motorista: id, _inicio: inicio, _fim: fim, ...orcamento ? { _orcamento: orcamento } : {} });
+      const { data, error } = await supabase.rpc("situacao_motorista", { _motorista: id, _inicio: inicio, _fim: fim, ...orcamento ? { _orcamento: orcamento } : {}, ...servico ? { _servico: servico } : {} });
       if (error) throw error;
       return data?.[0] ?? null;
     },
@@ -37,24 +37,34 @@ function Estado({ disponivel }: { disponivel: boolean }) {
   return <span className={`inline-flex items-center gap-2 text-sm font-medium ${disponivel ? "text-success" : "text-destructive"}`}><span className="size-2 shrink-0 rounded-full bg-current" />{disponivel ? "Disponível" : "Indisponível"}</span>;
 }
 
-export function MotoristaForm({ values, editing }: { values: Row; editing: Row | null }) {
+export function MotoristaForm({ values, editing, agenda = false }: { values: Row; editing: Row | null; agenda?: boolean }) {
   const drivers = useList("motoristas", "*", "nome", true);
   const [selected, setSelected] = useState(String(editing?.motorista_id ?? ""));
   const driver = drivers.data?.find(d => d.id === selected);
-  const inicio = inicioOrcamento(values.data_prevista, values.horario_saida);
-  const fim = values.data_retorno ? new Date(values.data_retorno).toISOString() : null;
-  const status = useSituacao(selected || null, inicio, fim, editing?.id ?? null);
+  const inicio = agenda ? values.data_ida ?? null : inicioOrcamento(values.data_prevista, values.horario_saida);
+  const fim = agenda ? values.data_volta ?? null : values.data_retorno ? new Date(values.data_retorno).toISOString() : null;
+  const status = useSituacao(selected || null, inicio, fim, agenda ? editing?.orcamento_id ?? null : editing?.id ?? null, agenda ? editing?.id ?? null : null);
+  const exception = !agenda && driver && !(driver.ativo && driver.disponivel) && !status.data?.autorizado;
+  const [checked, setChecked] = useState(false);
+  const [motivo, setMotivo] = useState("");
   const warning = selected ? status.error ? "Não foi possível verificar a agenda. Tente novamente." : bloqueioMotorista(status.data ?? undefined, inicio, fim) : null;
   return <div className="min-w-0 space-y-2">
     <Label htmlFor="orcamento-motorista">Motorista</Label>
-    <select id="orcamento-motorista" name="motorista_id" value={selected} onChange={e => setSelected(e.target.value)} className="h-10 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm">
+    <select id="orcamento-motorista" name="motorista_id" value={selected} onChange={e => { setSelected(e.target.value); setChecked(false); }} className="h-10 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm">
       <option value="">Não atribuído</option>
       {drivers.data?.map(d => <option key={d.id} value={d.id}>{d.nome} · {d.telefone || "Sem telefone"} · {d.ativo && d.disponivel ? "Disponível" : "Indisponível"}</option>)}
     </select>
     {driver && <Estado disponivel={driver.ativo && driver.disponivel} />}
     {warning && <p role="alert" className="text-sm text-destructive">{warning}</p>}
     {selected && !warning && <p className="text-sm text-muted-foreground">Sem conflito no período informado.</p>}
-    {editing && driver && !(driver.ativo && driver.disponivel) && status.data && !status.data.conflito && !status.data.autorizado && <AutorizarExcecao orcamento={editing.id} motorista={selected} />}
+    {exception && <div className="space-y-2 border-t pt-3">
+      <p className="text-sm">O orçamento será salvo sem este motorista. Após salvar, a autorização administrativa será registrada e o motorista atribuído somente se a agenda permitir. Nenhuma viagem será criada nesta operação.</p>
+      <Label htmlFor="nova-justificativa">Justificativa (mínimo 10 caracteres)</Label>
+      <Input id="nova-justificativa" name="excecao_motivo" value={motivo} onChange={e => setMotivo(e.target.value)} minLength={10} required />
+      <div className="flex items-start gap-2"><Checkbox id="nova-confirmacao" checked={checked} onCheckedChange={v => setChecked(v === true)} /><Label htmlFor="nova-confirmacao">Verifiquei a situação e autorizo esta exceção.</Label></div>
+      <input type="hidden" name="excecao_confirmada" value={checked ? "sim" : "nao"} />
+      <input type="hidden" name="excecao_motorista" value={selected} />
+    </div>}
   </div>;
 }
 

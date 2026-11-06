@@ -7,6 +7,10 @@ import { useExcluirOrcamento } from "@/components/OrcamentoExcluir";
 import { Button } from "@/components/ui/button";
 import { dataBR } from "@/lib/crud";
 import { statusOrcamento, formaCobranca } from "@/lib/options";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { type Row } from "@/lib/crud";
 
 export const Route = createFileRoute("/_authenticated/orcamentos")({
   head: () => ({ meta: [
@@ -23,6 +27,27 @@ export const Route = createFileRoute("/_authenticated/orcamentos")({
 function Page() {
   const [arquivados, setArquivados] = useState(false);
   const excluir = useExcluirOrcamento();
+  const qc = useQueryClient();
+  async function salvar(values: Row) {
+    const { id, excecao_motorista, excecao_motivo, excecao_confirmada, ...record } = values;
+    try {
+      if (excecao_motorista && (excecao_confirmada !== "sim" || String(excecao_motivo ?? "").trim().length < 10)) throw new Error("Informe ao menos 10 caracteres e confirme explicitamente a autorização.");
+      if (excecao_motorista) record.motorista_id = null;
+      const result = id
+        ? await supabase.from("orcamentos").update(record).eq("id", id).select("id").single()
+        : await supabase.from("orcamentos").insert(record).select("id").single();
+      if (result.error) throw result.error;
+      if (excecao_motorista) {
+        const { error } = await supabase.rpc("autorizar_motorista_indisponivel", { _orcamento: result.data.id, _motorista: excecao_motorista, _motivo: String(excecao_motivo).trim() });
+        if (error) {
+          toast.error(`Orçamento salvo sem motorista. A autorização não foi concluída: ${error.message}. Abra Editar para tentar novamente.`);
+          return;
+        }
+      }
+      toast.success(excecao_motorista ? "Orçamento salvo e exceção autorizada e registrada." : "Salvo com sucesso");
+    } catch (error) { toast.error(error instanceof Error ? error.message : String((error as { message?: string }).message ?? error)); throw error; }
+    finally { void qc.invalidateQueries(); }
+  }
   useMotoristaUpdates();
   return (
     <div className="space-y-3">
@@ -32,7 +57,8 @@ function Page() {
     </div>
     <EntityPage table="orcamentos" title={arquivados ? "Orçamentos arquivados" : "Orçamentos"} layout="stacked" select="*, clientes(nome)"
       filter={(r) => arquivados ? r.status === "arquivado" : r.status !== "arquivado"}
-      extraFields={["motorista_id"]}
+       extraFields={["motorista_id", "excecao_motorista", "excecao_motivo", "excecao_confirmada"]}
+       onSave={salvar}
       renderExtra={(v, ed) => <MotoristaForm values={v} editing={ed} />}
       onDelete={(r) => void excluir.pedir(r)}
       fields={[

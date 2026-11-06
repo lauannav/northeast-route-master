@@ -36,6 +36,7 @@ type Props = {
   renderExtra?: (values: Row, editing: Row | null) => ReactNode;
   /** Names of extra inputs (from renderExtra) to include when saving. */
   extraFields?: string[];
+  onSave?: (values: Row) => Promise<void>;
   renderItem: (r: Row) => { title: ReactNode; subtitle?: ReactNode; badge?: string | undefined; right?: ReactNode };
 };
 
@@ -61,6 +62,7 @@ export function EntityPage(p: Props) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [vals, setVals] = useState<Row>({});
+  const [customSaving, setCustomSaving] = useState(false);
 
   const rows = useMemo(() => {
     let r = list.data ?? [];
@@ -75,7 +77,7 @@ export function EntityPage(p: Props) {
     setOpen(true);
   };
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const values: Record<string, unknown> = {};
@@ -89,6 +91,13 @@ export function EntityPage(p: Props) {
     }
     for (const n of p.extraFields ?? []) { const raw = fd.get(n); values[n] = raw === null || raw === "" ? null : raw; }
     if (editing) values["id"] = editing.id;
+    if (p.onSave) {
+      setCustomSaving(true);
+      try { await p.onSave(values); setOpen(false); }
+      catch { /* The custom save handler presents its actionable error. */ }
+      finally { setCustomSaving(false); }
+      return;
+    }
     save.mutate(values as Partial<Row>, { onSuccess: () => setOpen(false) });
   };
 
@@ -151,8 +160,8 @@ export function EntityPage(p: Props) {
             onChange={(e) => { const fd = new FormData(e.currentTarget); const v: Row = {}; for (const f of p.fields) { const raw = fd.get(f.name); v[f.name] = raw === "" || raw === null ? null : f.type === "datetime" ? new Date(String(raw)).toISOString() : raw; } setVals(v); }}>
             {p.fields.map((f) => <FieldInput key={f.name} f={f} value={editing?.[f.name] ?? f.default} />)}
             {p.renderExtra?.(vals, editing)}
-            <Button type="submit" className="w-full" disabled={save.isPending}>
-              {save.isPending ? "Salvando..." : "Salvar"}
+            <Button type="submit" className="w-full" disabled={save.isPending || customSaving}>
+              {save.isPending || customSaving ? "Salvando..." : "Salvar"}
             </Button>
           </form>
         </SheetContent>
@@ -208,7 +217,7 @@ function ReferenceOptions({ f, value, refTable, refLabel }: { f: Field; value: s
   return (
     <select name={f.name} defaultValue={value} className={selectCls} key={data?.length}>
       <option value="">— Selecionar —</option>
-      {data?.map((r) => <option key={r.id} value={r.id}>{r[refLabel]}</option>)}
+      {data?.map((r) => <option key={r.id} value={r.id}>{r[refLabel]}{refTable === "motoristas" ? ` · ${r.ativo && r.disponivel ? "Disponível" : "Indisponível"}` : ""}</option>)}
     </select>
   );
 }
