@@ -10,6 +10,8 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
+- Driver synchronization runs one-way from service writes to linked budgets within the database transaction; reuse the assignment guard and status RPC to prevent inconsistent records and duplicate validation logic.
+- Budget forms save unavailable-driver requests unassigned before calling the existing authorization RPC; failure leaves a recoverable unassigned budget, never an invalid assignment.
 - Admin pages live under `src/routes/_authenticated/` and reuse `EntityPage` (config-driven CRUD) — keeps modules consistent.
 - EntityPage supports an opt-in stacked layout for budgets, placing actions in the header and details below at full width — prevents payment summaries from competing with edit/delete controls without changing other modules.
 - Every app table is scoped by `owner_id = auth.uid()` RLS; roles (admin/motorista/cliente) live in `public.user_roles` with `has_role()` — first signup becomes admin, later signups default to cliente. Role-specific access is not yet enforced in pages.
