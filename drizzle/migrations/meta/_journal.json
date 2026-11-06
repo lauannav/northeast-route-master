@@ -57,6 +57,13 @@
       "when": 1793872822288,
       "tag": "0007_autorizar_motorista_com_selecao",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793975646169,
+      "tag": "0008_sincronizar_motorista_agenda_orcamento",
+      "breakpoints": true
     }
   ]
 }
