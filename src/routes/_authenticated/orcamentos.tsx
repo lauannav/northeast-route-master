@@ -3,9 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EntityPage } from "@/components/EntityPage";
 import { MotoristaForm, OrcamentoMotorista, useMotoristaUpdates } from "@/components/OrcamentoMotorista";
 import { OrcamentoPagamento } from "@/components/OrcamentoPagamento";
+import { OrcamentoPreco } from "@/components/OrcamentoPreco";
 import { useExcluirOrcamento } from "@/components/OrcamentoExcluir";
 import { Button } from "@/components/ui/button";
-import { dataBR } from "@/lib/crud";
+import { brl, dataBR } from "@/lib/crud";
 import { statusOrcamento, formaCobranca } from "@/lib/options";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -56,11 +57,11 @@ function Page() {
       <Button size="sm" variant={arquivados ? "outline" : "default"} onClick={() => setArquivados(false)}>Ativos</Button>
       <Button size="sm" variant={arquivados ? "default" : "outline"} onClick={() => setArquivados(true)}>Arquivados</Button>
     </div>
-    <EntityPage table="orcamentos" title={arquivados ? "Orçamentos arquivados" : "Orçamentos"} layout="stacked" select="*, clientes(nome)"
+    <EntityPage table="orcamentos" title={arquivados ? "Orçamentos arquivados" : "Orçamentos"} layout="stacked" expandable select="*, clientes(nome), motoristas(nome), veiculos(placa)"
       filter={(r) => arquivados ? r.status === "arquivado" : r.status !== "arquivado"}
        extraFields={["motorista_id", "excecao_motorista", "excecao_motivo", "excecao_confirmada"]}
        onSave={salvar}
-      renderExtra={(v, ed) => <MotoristaForm values={v} editing={ed} />}
+       renderExtra={(v, ed) => <><OrcamentoPreco values={v} /><MotoristaForm values={v} editing={ed} /></>}
       onDelete={(r) => void excluir.pedir(r)}
       fields={[
         { name: "origem", label: "Origem", default: "São Luís" },
@@ -70,12 +71,15 @@ function Page() {
         { name: "horario_saida", label: "Horário de saída (HH:MM)", default: "08:00" },
         { name: "data_retorno", label: "Retorno (data e hora)", type: "datetime" },
         { name: "passageiros", label: "Passageiros", type: "number", default: 1 },
-        { name: "valor", label: "Valor total (R$)", type: "number" },
+        { name: "veiculo_id", label: "Veículo", type: "ref", ref: { table: "veiculos", label: "placa" } },
+        { name: "distancia_ida_km", label: "Distância somente de ida (km)", type: "number", min: 0, required: false },
+        { name: "dias_parados", label: "Dias parado no destino", type: "number", min: 0, step: 1, default: 0 },
         { name: "forma_cobranca", label: "Forma de pagamento", type: "select", options: formaCobranca, default: "entrada_50" },
         { name: "status", label: "Status do orçamento", type: "select", options: statusOrcamento, default: "rascunho" },
         { name: "observacoes", label: "Observações", type: "textarea" },
       ]}
-      renderItem={(r) => ({ title: r.destino, badge: r.status,
+      renderItem={(r) => ({ title: `${r.origem} → ${r.destino}`, badge: r.status, right: brl(r.valor),
+        summary: `${r.clientes?.nome ?? "Sem cliente"} · ${dataBR(r.data_prevista)} · ${r.motoristas?.nome ?? "Sem motorista"}`,
         subtitle: <>
           <dl className="min-w-0 space-y-1.5">
             {[
@@ -83,6 +87,11 @@ function Page() {
               ["Data de saída", dataBR(r.data_prevista)],
               ["Horário de saída", String(r.horario_saida ?? "").slice(0, 5) || "—"],
               ["Passageiros", r.passageiros ?? "—"],
+              ["Veículo", r.veiculos?.placa ?? "Não atribuído"],
+              ["Retorno", dataBR(r.data_retorno, true)],
+              ["Distância de ida", r.distancia_ida_km == null ? "Não informada" : `${r.distancia_ida_km} km`],
+              ["Diárias", r.dias_parados ?? 0],
+              ["Observações", r.observacoes ?? "—"],
             ].map(([label, value]) => <div key={label} className="min-w-0 break-words"><dt className="inline">{label}: </dt><dd className="m-0 inline font-medium text-foreground">{value}</dd></div>)}
           </dl>
           <OrcamentoMotorista o={r} />

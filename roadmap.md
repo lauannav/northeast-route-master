@@ -1,5 +1,12 @@
 # Offline operation
 
+# Reorganização visual e funcional
+- [ ] Simplificar cadastros e criar cartões expansíveis em Orçamentos e Agenda.
+- [ ] Adicionar cálculo por km/diárias e vínculo de veículo preservando valores antigos.
+- [ ] Sincronizar dados de orçamento/viagem e impedir duplicação.
+- [ ] Histórico automático e indicadores reais com período e detalhes.
+- [ ] Testar cálculos, sincronização, regras financeiras e telas no celular/computador.
+
 # Complemento da Etapa 2
 - [x] Sincronizar motorista da Agenda com o orçamento na mesma operação.
 - [x] Mostrar disponibilidade na seleção da Agenda.

@@ -64,6 +64,13 @@
       "when": 1793975646169,
       "tag": "0008_sincronizar_motorista_agenda_orcamento",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794097920338,
+      "tag": "0009_reorganizacao_precificacao_integracao",
+      "breakpoints": true
     }
   ]
 }
