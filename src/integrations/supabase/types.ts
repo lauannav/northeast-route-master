@@ -199,6 +199,8 @@ export type Database = {
           data_prevista: string | null
           data_retorno: string | null
           destino: string
+          dias_parados: number
+          distancia_ida_km: number | null
           forma_cobranca: string
           horario_saida: string
           id: string
@@ -209,6 +211,7 @@ export type Database = {
           passageiros: number
           status: string
           valor: number
+          veiculo_id: string | null
         }
         Insert: {
           aceito_em?: string | null
@@ -218,6 +221,8 @@ export type Database = {
           data_prevista?: string | null
           data_retorno?: string | null
           destino: string
+          dias_parados?: number
+          distancia_ida_km?: number | null
           forma_cobranca?: string
           horario_saida?: string
           id?: string
@@ -228,6 +233,7 @@ export type Database = {
           passageiros?: number
           status?: string
           valor?: number
+          veiculo_id?: string | null
         }
         Update: {
           aceito_em?: string | null
@@ -237,6 +243,8 @@ export type Database = {
           data_prevista?: string | null
           data_retorno?: string | null
           destino?: string
+          dias_parados?: number
+          distancia_ida_km?: number | null
           forma_cobranca?: string
           horario_saida?: string
           id?: string
@@ -247,6 +255,7 @@ export type Database = {
           passageiros?: number
           status?: string
           valor?: number
+          veiculo_id?: string | null
         }
         Relationships: [
           {
@@ -261,6 +270,13 @@ export type Database = {
             columns: ["motorista_id"]
             isOneToOne: false
             referencedRelation: "motoristas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamentos_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
             referencedColumns: ["id"]
           },
         ]
@@ -334,6 +350,8 @@ export type Database = {
           data_ida: string
           data_volta: string | null
           destino: string
+          dias_parados: number
+          distancia_ida_km: number | null
           id: string
           motorista_id: string | null
           observacoes: string | null
@@ -354,6 +372,8 @@ export type Database = {
           data_ida: string
           data_volta?: string | null
           destino: string
+          dias_parados?: number
+          distancia_ida_km?: number | null
           id?: string
           motorista_id?: string | null
           observacoes?: string | null
@@ -374,6 +394,8 @@ export type Database = {
           data_ida?: string
           data_volta?: string | null
           destino?: string
+          dias_parados?: number
+          distancia_ida_km?: number | null
           id?: string
           motorista_id?: string | null
           observacoes?: string | null
@@ -439,6 +461,7 @@ export type Database = {
         Row: {
           ano: number | null
           capacidade: number
+          cor: string | null
           created_at: string
           id: string
           modelo: string
@@ -451,6 +474,7 @@ export type Database = {
         Insert: {
           ano?: number | null
           capacidade?: number
+          cor?: string | null
           created_at?: string
           id?: string
           modelo: string
@@ -463,6 +487,7 @@ export type Database = {
         Update: {
           ano?: number | null
           capacidade?: number
+          cor?: string | null
           created_at?: string
           id?: string
           modelo?: string
