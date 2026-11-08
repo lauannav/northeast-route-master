@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Plus, Pencil, Trash2, Search } from "lucide-react";
+import { Plus, Minus, Pencil, Trash2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,8 @@ export type Field = {
   ref?: { table: TableName; label: string };
   required?: boolean;
   default?: unknown;
+  min?: number;
+  step?: number;
 };
 
 type Props = {
@@ -29,6 +31,9 @@ type Props = {
   ascending?: boolean;
   filter?: (r: Row) => boolean;
   readOnly?: boolean;
+  allowCreate?: boolean;
+  allowDelete?: boolean;
+  expandable?: boolean;
   layout?: "row" | "stacked";
   /** Overrides the default confirm-and-delete behaviour. */
   onDelete?: (r: Row) => void;
@@ -37,7 +42,7 @@ type Props = {
   /** Names of extra inputs (from renderExtra) to include when saving. */
   extraFields?: string[];
   onSave?: (values: Row) => Promise<void>;
-  renderItem: (r: Row) => { title: ReactNode; subtitle?: ReactNode; badge?: string | undefined; right?: ReactNode };
+  renderItem: (r: Row) => { title: ReactNode; summary?: ReactNode; subtitle?: ReactNode; badge?: string | undefined; right?: ReactNode };
 };
 
 const toLocalInput = (v?: string) => {
@@ -63,6 +68,7 @@ export function EntityPage(p: Props) {
   const [q, setQ] = useState("");
   const [vals, setVals] = useState<Row>({});
   const [customSaving, setCustomSaving] = useState(false);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const rows = useMemo(() => {
     let r = list.data ?? [];
@@ -106,7 +112,7 @@ export function EntityPage(p: Props) {
       <PageHeader
         title={p.title}
         subtitle={p.subtitle}
-        action={!p.readOnly && (
+        action={!p.readOnly && p.allowCreate !== false && (
           <Button onClick={() => openForm(null)} size="sm"><Plus className="size-4" /> Novo</Button>
         )}
       />
@@ -127,27 +133,29 @@ export function EntityPage(p: Props) {
         {rows.map((r) => {
           const it = p.renderItem(r);
           return (
-            <li key={r.id} className={p.layout === "stacked" ? "min-w-0 rounded-2xl bg-card p-4 shadow-card" : "flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card"}>
-              <div className={p.layout === "stacked" ? "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-3" : "contents"}>
+            <li key={r.id} className={p.layout === "stacked" ? "min-w-0 rounded-lg border bg-card p-4 shadow-card" : "flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4 shadow-card"}>
+              <div className={p.layout === "stacked" ? "flex min-w-0 flex-wrap items-start gap-3" : "contents"}>
               <div className="min-w-0 flex-1">
                 <div className={p.layout === "stacked" ? "flex min-w-0 flex-col items-start gap-2" : "flex flex-wrap items-center gap-2"}>
                   <span className={p.layout === "stacked" ? "max-w-full break-words font-semibold" : "truncate font-semibold"}>{it.title}</span>
                   {it.badge && <Badge variant={statusVariant(it.badge)} className="capitalize">{it.badge}</Badge>}
                 </div>
                 {p.layout !== "stacked" && it.subtitle && <div className="mt-0.5 text-sm text-muted-foreground">{it.subtitle}</div>}
+                {it.summary && <div className="mt-1 break-words text-sm text-muted-foreground">{it.summary}</div>}
               </div>
               {it.right && <div className="text-right text-sm font-semibold">{it.right}</div>}
               {!p.readOnly && (
                 <div className="flex shrink-0 gap-1">
                   <Button variant="ghost" size="icon" onClick={() => openForm(r)} aria-label="Editar"><Pencil className="size-4" /></Button>
-                  <Button variant="ghost" size="icon" aria-label="Excluir"
+                  {p.allowDelete !== false && <Button variant="ghost" size="icon" aria-label="Excluir"
                     onClick={() => p.onDelete ? p.onDelete(r) : confirm("Excluir este registro?") && remove.mutate(r.id)}>
                     <Trash2 className="size-4 text-destructive" />
-                  </Button>
+                  </Button>}
                 </div>
               )}
+              {p.expandable && <Button variant="outline" size="icon" aria-label={expanded.has(r.id) ? "Recolher detalhes" : "Expandir detalhes"} aria-expanded={expanded.has(r.id)} aria-controls={`detalhes-${r.id}`} title={expanded.has(r.id) ? "Recolher detalhes" : "Expandir detalhes"} onClick={() => setExpanded(current => { const next = new Set(current); if (next.has(r.id)) next.delete(r.id); else next.add(r.id); return next; })}>{expanded.has(r.id) ? <Minus className="size-4" /> : <Plus className="size-4" />}</Button>}
               </div>
-              {p.layout === "stacked" && it.subtitle && <div className="mt-4 min-w-0 text-sm text-muted-foreground">{it.subtitle}</div>}
+              {p.layout === "stacked" && it.subtitle && (!p.expandable || expanded.has(r.id)) && <div id={`detalhes-${r.id}`} className="mt-4 min-w-0 border-t pt-4 text-sm text-muted-foreground">{it.subtitle}</div>}
             </li>
           );
         })}
@@ -156,11 +164,11 @@ export function EntityPage(p: Props) {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-3xl">
           <SheetHeader><SheetTitle>{editing ? "Editar" : "Novo"} — {p.title}</SheetTitle></SheetHeader>
-          <form onSubmit={onSubmit} className="space-y-3 px-4 pb-6"
+           <form onSubmit={onSubmit} className="grid gap-4 px-4 pb-6 sm:grid-cols-2"
             onChange={(e) => { const fd = new FormData(e.currentTarget); const v: Row = {}; for (const f of p.fields) { const raw = fd.get(f.name); v[f.name] = raw === "" || raw === null ? null : f.type === "datetime" ? new Date(String(raw)).toISOString() : raw; } setVals(v); }}>
             {p.fields.map((f) => <FieldInput key={f.name} f={f} value={editing?.[f.name] ?? f.default} />)}
-            {p.renderExtra?.(vals, editing)}
-            <Button type="submit" className="w-full" disabled={save.isPending || customSaving}>
+             {p.renderExtra && <div className="sm:col-span-2">{p.renderExtra(vals, editing)}</div>}
+             <Button type="submit" className="w-full sm:col-span-2" disabled={save.isPending || customSaving}>
               {save.isPending || customSaving ? "Salvando..." : "Salvar"}
             </Button>
           </form>
@@ -181,7 +189,7 @@ function FieldInput({ f, value }: { f: Field; value: unknown }) {
       break;
     case "select":
       input = (
-        <select name={f.name} defaultValue={v || f.options?.[0]?.value} className={selectCls}>
+        <select id={f.name} name={f.name} required={f.required} defaultValue={v || f.options?.[0]?.value} className={selectCls}>
           {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       );
@@ -196,11 +204,11 @@ function FieldInput({ f, value }: { f: Field; value: unknown }) {
       input = <Input type="datetime-local" name={f.name} defaultValue={toLocalInput(v)} required={f.required} />;
       break;
     default:
-      input = <Input type={f.type ?? "text"} step={f.type === "number" ? "any" : undefined} name={f.name} defaultValue={v} required={f.required} />;
+       input = <Input id={f.name} type={f.type ?? "text"} min={f.min} step={f.type === "number" ? f.step ?? "any" : undefined} name={f.name} defaultValue={v} required={f.required} />;
   }
   return (
     <div className="space-y-1.5">
-      <Label>{f.label}{f.required && " *"}</Label>
+      <Label htmlFor={f.name}>{f.label}{f.required && " *"}</Label>
       {input}
     </div>
   );
@@ -215,7 +223,7 @@ function RefSelect({ f, value }: { f: Field; value: string }) {
 function ReferenceOptions({ f, value, refTable, refLabel }: { f: Field; value: string; refTable: TableName; refLabel: string }) {
   const { data } = useList(refTable);
   return (
-    <select name={f.name} defaultValue={value} className={selectCls} key={data?.length}>
+    <select id={f.name} name={f.name} required={f.required} defaultValue={value} className={selectCls} key={data?.length}>
       <option value="">— Selecionar —</option>
       {data?.map((r) => <option key={r.id} value={r.id}>{r[refLabel]}{refTable === "motoristas" ? ` · ${r.ativo && r.disponivel ? "Disponível" : "Indisponível"}` : ""}</option>)}
     </select>
