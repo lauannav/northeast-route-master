@@ -10,7 +10,8 @@ export const servicoFields: Field[] = [
   { name: "cliente_id", label: "Cliente / agência", type: "ref" as const, ref: { table: "clientes" as const, label: "nome" } },
   { name: "motorista_id", label: "Motorista", type: "ref" as const, ref: { table: "motoristas" as const, label: "nome" } },
   { name: "veiculo_id", label: "Veículo", type: "ref" as const, ref: { table: "veiculos" as const, label: "placa" } },
-  { name: "valor", label: "Valor (R$)", type: "number" as const },
+  { name: "distancia_ida_km", label: "Distância somente de ida (km)", type: "number", min: 0 },
+  { name: "dias_parados", label: "Dias parado no destino", type: "number", min: 0, step: 1, default: 0 },
   { name: "status", label: "Status", type: "select" as const, options: statusServico },
   { name: "observacoes", label: "Observações", type: "textarea" as const },
 ];
