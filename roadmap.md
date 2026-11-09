@@ -1,5 +1,10 @@
 # Offline operation
 
+# Validação geral
+- [ ] Validar orçamento, recebimentos, Agenda, cadastros, indicadores e proteções com dados temporários.
+- [ ] Conferir telas e navegação no computador e celular; corrigir apenas problemas reproduzidos.
+- [ ] Remover registros temporários e apresentar resultados aprovados, reprovados e pendentes.
+
 # Reorganização visual e funcional
 - [ ] Simplificar cadastros e criar cartões expansíveis em Orçamentos e Agenda.
 - [ ] Adicionar cálculo por km/diárias e vínculo de veículo preservando valores antigos.
