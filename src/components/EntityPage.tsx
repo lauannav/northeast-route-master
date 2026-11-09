@@ -185,7 +185,7 @@ function FieldInput({ f, value }: { f: Field; value: unknown }) {
   let input: ReactNode;
   switch (f.type) {
     case "textarea":
-      input = <Textarea name={f.name} defaultValue={v} />;
+      input = <Textarea id={f.name} name={f.name} defaultValue={v} />;
       break;
     case "select":
       input = (
@@ -198,10 +198,10 @@ function FieldInput({ f, value }: { f: Field; value: unknown }) {
       input = <RefSelect f={f} value={v} />;
       break;
     case "checkbox":
-      input = <input type="checkbox" name={f.name} defaultChecked={value !== false} className="size-5 accent-primary" />;
+      input = <input id={f.name} type="checkbox" name={f.name} defaultChecked={value !== false} className="size-5 accent-primary" />;
       break;
     case "datetime":
-      input = <Input type="datetime-local" name={f.name} defaultValue={toLocalInput(v)} required={f.required} />;
+      input = <Input id={f.name} type="datetime-local" name={f.name} defaultValue={toLocalInput(v)} required={f.required} />;
       break;
     default:
        input = <Input id={f.name} type={f.type ?? "text"} min={f.min} step={f.type === "number" ? f.step ?? "any" : undefined} name={f.name} defaultValue={v} required={f.required} />;

@@ -4,8 +4,9 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { brl, type Row } from "@/lib/crud";
+import { brl, useList, type Row } from "@/lib/crud";
 import { formasPagamento } from "@/lib/options";
+import { podeAceitarOrcamento, statusServicoOrcamento } from "@/lib/orcamentoStatus";
 
 const statusLabel: Record<string, string> = { pendente: "Nenhum recebimento", parcial: "Parcialmente pago", pago: "Pago" };
 
@@ -14,6 +15,7 @@ export function OrcamentoPagamento({ o }: { o: Row }) {
   const [valor, setValor] = useState("");
   const [forma, setForma] = useState("pix");
   const [busy, setBusy] = useState(false);
+  const services = useList("servicos");
   const resumo = useQuery({
     queryKey: ["resumo_orcamento", o.id, o.valor, o.forma_cobranca, o.status],
     queryFn: async () => {
@@ -45,7 +47,7 @@ export function OrcamentoPagamento({ o }: { o: Row }) {
           ["Total recebido", brl(r.valor_recebido)],
           ["Saldo pendente", brl(r.saldo)],
           ["Status do pagamento", statusLabel[r.status_pagamento] ?? r.status_pagamento],
-          ["Status do serviço", r.servico_id ? "Agendado" : "Ainda não agendado"],
+          ["Status do serviço", statusServicoOrcamento(r.servico_id, services.data?.find(s => s.id === r.servico_id)?.status)],
         ].map(([label, value]) => (
           <div key={label} className="min-w-0 space-y-1">
             <dt className="text-sm text-muted-foreground">{label}</dt>
@@ -53,7 +55,7 @@ export function OrcamentoPagamento({ o }: { o: Row }) {
           </div>
         ))}
       </dl>
-      {!aceito && !["recusado", "cancelado", "expirado"].includes(o.status) && (
+      {podeAceitarOrcamento(o.status) && (
         <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
           <Button size="sm" disabled={busy} onClick={() => run(() => supabase.rpc("aceitar_orcamento", { _id: o.id, _forma: "entrada_50" }), "Aceito com entrada de 50%.")}>Aceitar · entrada 50%</Button>
           <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => supabase.rpc("aceitar_orcamento", { _id: o.id, _forma: "integral" }), "Aceito com pagamento integral.")}>Aceitar · integral</Button>
