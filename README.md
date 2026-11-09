@@ -27,10 +27,21 @@ O acesso ao aplicativo será disponibilizado após a conclusão do desenvolvimen
 - Controlar pagamentos e pendências financeiras.
 - Gerenciar cadastros de clientes, motoristas e veículos.
 - Melhorar o acompanhamento dos serviços e das viagens.
+- Disponibilizar um Dashboard com indicadores operacionais e financeiros.
 - Facilitar o acesso às informações por meio de uma interface adaptada a dispositivos móveis.
 
 ## ✨ Módulos do sistema
 
+### 📊 Dashboard
+- Painel inicial de gestão que reúne informações importantes da empresa, permitindo acompanhar a situação operacional e financeira em um único ambiente.
+- Resumo financeiro com valores recebidos, pendentes e a receber.
+- Indicadores de orçamentos, separados por situação.
+- Visualização dos próximos serviços e viagens agendadas.
+- Acompanhamento da disponibilidade dos motoristas.
+- Visão geral da situação dos veículos.
+- Indicadores de serviços realizados e em andamento.
+- Acesso rápido aos principais módulos do sistema.
+  
 ### 👥 Clientes
 - Cadastro e gerenciamento de clientes.
 - Consulta de informações cadastrais.
