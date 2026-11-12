@@ -71,6 +71,13 @@
       "when": 1794097920338,
       "tag": "0009_reorganizacao_precificacao_integracao",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794513378681,
+      "tag": "0010_agendar_ao_aceitar",
+      "breakpoints": true
     }
   ]
 }

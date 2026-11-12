@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard, CalendarDays, FileText, Users, IdCard, Bus, Wallet, History, Wrench, BarChart3, Settings, LogOut,
+  LayoutDashboard, CalendarDays, FileText, Users, IdCard, Bus, Wallet, History, Wrench, Settings, LogOut,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -20,7 +20,6 @@ export const navItems = [
   { title: "Financeiro", url: "/financeiro", icon: Wallet },
   { title: "Histórico de viagens", url: "/historico", icon: History },
   { title: "Manutenção", url: "/manutencao", icon: Wrench },
-  { title: "Relatórios", url: "/relatorios", icon: BarChart3 },
   { title: "Configurações", url: "/configuracoes", icon: Settings },
 ] as const;
 

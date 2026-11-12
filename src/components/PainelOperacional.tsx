@@ -39,7 +39,7 @@ export function PainelOperacional({ relatorio = false }: { relatorio?: boolean }
   ];
   const desempenho = (id: string, campo: string) => r.viagens.filter(v => v[campo] === id);
   return <div className="space-y-6">
-    <PageHeader title={relatorio ? "Relatórios" : "Dashboard"} subtitle="NR Transportes · Visão operacional" />
+    <PageHeader title="Dashboard" subtitle="NR Transportes · Visão operacional" />
     <div className="flex flex-wrap items-end gap-3 border-y py-4">
       <div className="min-w-0 flex-1 space-y-1 sm:flex-none"><Label htmlFor="periodo-inicio">De</Label><Input id="periodo-inicio" type="date" value={inicio} onChange={e => setInicio(e.target.value)} /></div>
       <div className="min-w-0 flex-1 space-y-1 sm:flex-none"><Label htmlFor="periodo-fim">Até</Label><Input id="periodo-fim" type="date" value={fim} onChange={e => setFim(e.target.value)} /></div>

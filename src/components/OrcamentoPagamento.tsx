@@ -31,7 +31,7 @@ export function OrcamentoPagamento({ o }: { o: Row }) {
     const { data, error } = await fn();
     setBusy(false);
     if (error) return void toast.error(error.message);
-    toast.success(data ? `${ok} Serviço agendado na agenda.` : ok);
+    toast.success(data ? `${ok} Viagem vinculada na Agenda.` : ok);
     setValor("");
     qc.invalidateQueries();
   }
