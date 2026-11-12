@@ -34,3 +34,10 @@
 # Documento "Parte 2" (estrutura completa)
 - [x] Orçamento: entrada 50% / integral, recebimento e agendamento automático
 - [ ] Restante da Parte 2 (perfis, permissões por cargo, campos extras) — aguardando o usuário
+
+# Correções funcionais (orçamento → agenda → pagamentos)
+- [x] Barra de status com Rascunho / Aguardando Confirmação / Aceito.
+- [x] Viagem criada na Agenda ao aceitar, sem duplicidade; edições sincronizadas.
+- [x] Pagamentos selecionam orçamento existente e registram recebimento nele.
+- [x] Relatórios unificado ao Dashboard.
+- [ ] Remover registros temporários VALIDACAO_NR_20261109 da validação anterior — aguardando confirmação do usuário.
