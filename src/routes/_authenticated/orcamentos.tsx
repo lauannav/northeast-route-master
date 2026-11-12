@@ -7,7 +7,7 @@ import { OrcamentoPreco } from "@/components/OrcamentoPreco";
 import { useExcluirOrcamento } from "@/components/OrcamentoExcluir";
 import { Button } from "@/components/ui/button";
 import { brl, dataBR } from "@/lib/crud";
-import { statusOrcamento, formaCobranca } from "@/lib/options";
+import { statusOrcamentoBarra, formaCobranca } from "@/lib/options";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -75,7 +75,7 @@ function Page() {
         { name: "distancia_ida_km", label: "Distância somente de ida (km)", type: "number", min: 0, required: false },
         { name: "dias_parados", label: "Dias parado no destino", type: "number", min: 0, step: 1, default: 0 },
         { name: "forma_cobranca", label: "Forma de pagamento", type: "select", options: formaCobranca, default: "entrada_50" },
-        { name: "status", label: "Status do orçamento", type: "select", options: statusOrcamento, default: "rascunho" },
+        { name: "status", label: "Status do orçamento", type: "select", options: statusOrcamentoBarra, default: "rascunho" },
         { name: "observacoes", label: "Observações", type: "textarea" },
       ]}
       renderItem={(r) => ({ title: `${r.origem} → ${r.destino}`, badge: r.status, right: brl(r.valor),

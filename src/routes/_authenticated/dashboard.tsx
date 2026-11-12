@@ -6,4 +6,4 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Page,
 });
 
-function Page() { return <PainelOperacional />; }
+function Page() { return <PainelOperacional relatorio />; }
