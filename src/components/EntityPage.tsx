@@ -26,6 +26,11 @@ type Props = {
   title: string;
   subtitle?: string | undefined;
   fields: Field[];
+  fieldsForRow?: (r: Row | null) => Field[];
+  records?: { data: Row[]; isLoading: boolean; error: Error | null };
+  createLabel?: string;
+  formTitle?: (r: Row | null) => string;
+  canDelete?: (r: Row) => boolean;
   select?: string;
   orderBy?: string;
   ascending?: boolean;
@@ -41,7 +46,7 @@ type Props = {
   renderExtra?: (values: Row, editing: Row | null) => ReactNode;
   /** Names of extra inputs (from renderExtra) to include when saving. */
   extraFields?: string[];
-  onSave?: (values: Row) => Promise<void>;
+  onSave?: (values: Row, editing: Row | null) => Promise<void>;
   renderItem: (r: Row) => { title: ReactNode; summary?: ReactNode; subtitle?: ReactNode; badge?: string | undefined; right?: ReactNode };
 };
 
@@ -60,7 +65,8 @@ export function statusVariant(s?: string): "default" | "secondary" | "destructiv
 }
 
 export function EntityPage(p: Props) {
-  const list = useList(p.table, p.select ?? "*", p.orderBy, p.ascending);
+  const source = useList(p.table, p.select ?? "*", p.orderBy, p.ascending);
+  const list = p.records ?? source;
   const save = useSave(p.table);
   const remove = useRemove(p.table);
   const [editing, setEditing] = useState<Row | null>(null);
@@ -69,6 +75,7 @@ export function EntityPage(p: Props) {
   const [vals, setVals] = useState<Row>({});
   const [customSaving, setCustomSaving] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const fields = p.fieldsForRow?.(editing) ?? p.fields;
 
   const rows = useMemo(() => {
     let r = list.data ?? [];
@@ -79,7 +86,7 @@ export function EntityPage(p: Props) {
 
   const openForm = (r: Row | null) => {
     setEditing(r);
-    setVals(r ?? Object.fromEntries(p.fields.map((f) => [f.name, f.default ?? null])));
+    setVals(r ?? Object.fromEntries((p.fieldsForRow?.(r) ?? p.fields).map((f) => [f.name, f.default ?? null])));
     setOpen(true);
   };
 
@@ -87,7 +94,7 @@ export function EntityPage(p: Props) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const values: Record<string, unknown> = {};
-    for (const f of p.fields) {
+    for (const f of fields) {
       const raw = fd.get(f.name);
       if (f.type === "checkbox") values[f.name] = raw === "on";
       else if (raw === null || raw === "") values[f.name] = null;
@@ -99,7 +106,7 @@ export function EntityPage(p: Props) {
     if (editing) values["id"] = editing.id;
     if (p.onSave) {
       setCustomSaving(true);
-      try { await p.onSave(values); setOpen(false); }
+      try { await p.onSave(values, editing); setOpen(false); }
       catch { /* The custom save handler presents its actionable error. */ }
       finally { setCustomSaving(false); }
       return;
@@ -113,7 +120,7 @@ export function EntityPage(p: Props) {
         title={p.title}
         subtitle={p.subtitle}
         action={!p.readOnly && p.allowCreate !== false && (
-          <Button onClick={() => openForm(null)} size="sm"><Plus className="size-4" /> Novo</Button>
+          <Button onClick={() => openForm(null)} size="sm"><Plus className="size-4" /> {p.createLabel ?? "Novo"}</Button>
         )}
       />
       <div className="relative">
@@ -135,7 +142,7 @@ export function EntityPage(p: Props) {
           return (
             <li key={r.id} className={p.layout === "stacked" ? "min-w-0 rounded-lg border bg-card p-4 shadow-card" : "flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4 shadow-card"}>
               <div className={p.layout === "stacked" ? "flex min-w-0 flex-wrap items-start gap-3" : "contents"}>
-              <div className="min-w-0 flex-1">
+              <div className={p.layout === "stacked" ? "min-w-0 basis-full sm:basis-0 sm:flex-1" : "min-w-0 flex-1"}>
                 <div className={p.layout === "stacked" ? "flex min-w-0 flex-col items-start gap-2" : "flex flex-wrap items-center gap-2"}>
                   <span className={p.layout === "stacked" ? "max-w-full break-words font-semibold" : "truncate font-semibold"}>{it.title}</span>
                   {it.badge && <Badge variant={statusVariant(it.badge)} className="capitalize">{it.badge}</Badge>}
@@ -147,7 +154,7 @@ export function EntityPage(p: Props) {
               {!p.readOnly && (
                 <div className="flex shrink-0 gap-1">
                   <Button variant="ghost" size="icon" onClick={() => openForm(r)} aria-label="Editar"><Pencil className="size-4" /></Button>
-                  {p.allowDelete !== false && <Button variant="ghost" size="icon" aria-label="Excluir"
+                  {p.allowDelete !== false && (!p.canDelete || p.canDelete(r)) && <Button variant="ghost" size="icon" aria-label="Excluir"
                     onClick={() => p.onDelete ? p.onDelete(r) : confirm("Excluir este registro?") && remove.mutate(r.id)}>
                     <Trash2 className="size-4 text-destructive" />
                   </Button>}
@@ -163,10 +170,10 @@ export function EntityPage(p: Props) {
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-3xl">
-          <SheetHeader><SheetTitle>{editing ? "Editar" : "Novo"} — {p.title}</SheetTitle></SheetHeader>
+          <SheetHeader><SheetTitle>{p.formTitle?.(editing) ?? `${editing ? "Editar" : "Novo"} — ${p.title}`}</SheetTitle></SheetHeader>
            <form onSubmit={onSubmit} className="grid gap-4 px-4 pb-6 sm:grid-cols-2"
-            onChange={(e) => { const fd = new FormData(e.currentTarget); const v: Row = {}; for (const f of p.fields) { const raw = fd.get(f.name); v[f.name] = raw === "" || raw === null ? null : f.type === "datetime" ? new Date(String(raw)).toISOString() : raw; } setVals(v); }}>
-            {p.fields.map((f) => <FieldInput key={f.name} f={f} value={editing?.[f.name] ?? f.default} />)}
+            onChange={(e) => { const fd = new FormData(e.currentTarget); const v: Row = {}; for (const f of fields) { const raw = fd.get(f.name); v[f.name] = raw === "" || raw === null ? null : f.type === "datetime" ? new Date(String(raw)).toISOString() : raw; } setVals(v); }}>
+            {fields.map((f) => <FieldInput key={f.name} f={f} value={editing?.[f.name] ?? f.default} />)}
              {p.renderExtra && <div className="sm:col-span-2">{p.renderExtra(vals, editing)}</div>}
              <Button type="submit" className="w-full sm:col-span-2" disabled={save.isPending || customSaving}>
               {save.isPending || customSaving ? "Salvando..." : "Salvar"}

@@ -1,5 +1,10 @@
 # Offline operation
 
+# Agenda e Orçamentos unificados
+- [x] Unificar navegação e cartões vinculados, preservando os endereços antigos.
+- [x] Manter criação, edição, recebimentos, cancelamento e registros anteriores sem orçamento.
+- [x] Testar filtros, fluxo completo com registro temporário e apresentação no computador/celular.
+
 # Validação geral
 - [ ] Validar orçamento, recebimentos, Agenda, cadastros, indicadores e proteções com dados temporários.
 - [ ] Conferir telas e navegação no computador e celular; corrigir apenas problemas reproduzidos.

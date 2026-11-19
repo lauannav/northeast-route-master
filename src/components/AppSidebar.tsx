@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard, CalendarDays, FileText, Users, IdCard, Bus, Wallet, History, Wrench, Settings, LogOut,
+  LayoutDashboard, CalendarDays, Users, IdCard, Bus, Wallet, History, Wrench, Settings, LogOut,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -12,8 +12,7 @@ import logoAmarelo from "@/assets/logo-nr-amarelo.png.asset.json";
 
 export const navItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Agenda de serviços", url: "/agenda", icon: CalendarDays },
-  { title: "Orçamentos", url: "/orcamentos", icon: FileText },
+  { title: "Agenda e Orçamentos", url: "/agenda", icon: CalendarDays },
   { title: "Clientes e agências", url: "/clientes", icon: Users },
   { title: "Motoristas", url: "/motoristas", icon: IdCard },
   { title: "Veículos", url: "/veiculos", icon: Bus },

@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
+- Agenda and budgets share one EntityPage at /agenda; join services by budget ID into one card, retaining unlinked legacy services and redirecting /orcamentos — avoids duplicate presentation without changing persisted relationships.
 - Accepted budgets create their linked Agenda service immediately (payment no longer gates scheduling); payments always attach to the budget and its service — avoids re-entering trips.
 - Budget payment controls derive acceptance eligibility and linked service status from shared status helpers and live service records — prevents archived budgets being reaccepted and cancelled trips being labelled scheduled.
 - Driver synchronization runs one-way from service writes to linked budgets within the database transaction; reuse the assignment guard and status RPC to prevent inconsistent records and duplicate validation logic.
