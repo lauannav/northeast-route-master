@@ -1,5 +1,12 @@
 # Offline operation
 
+# Cadastro, aprovação administrativa e painel do motorista
+- [x] Auditar contas, cargos e histórico aplicado; identificar a conta Teste motorista.
+- [ ] Aplicar correção aditiva e regularizar motoristas — aguarda confirmação da exportação de backup.
+- [ ] Implementar solicitações auditadas, vinculação operacional e acesso restrito do motorista.
+- [ ] Atualizar cadastro, painéis e estados de erro sem alterar identidade visual.
+- [ ] Verificar segurança, preservação dos registros e os 16 cenários solicitados.
+
 # Agenda e Orçamentos unificados
 - [x] Unificar navegação e cartões vinculados, preservando os endereços antigos.
 - [x] Manter criação, edição, recebimentos, cancelamento e registros anteriores sem orçamento.
