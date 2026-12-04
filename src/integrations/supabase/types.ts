@@ -26,6 +26,7 @@ export type Database = {
           owner_id: string
           telefone: string | null
         }
+        ComputedFields: never
         Insert: {
           cidade?: string | null
           created_at?: string
@@ -64,6 +65,7 @@ export type Database = {
           tipo: string
           veiculo_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           custo?: number
@@ -112,6 +114,7 @@ export type Database = {
           orcamento_id: string
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           autorizado_em?: string
           autorizado_por: string
@@ -164,6 +167,7 @@ export type Database = {
           owner_id: string
           telefone: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           cnh?: string | null
@@ -213,6 +217,7 @@ export type Database = {
           valor: number
           veiculo_id: string | null
         }
+        ComputedFields: never
         Insert: {
           aceito_em?: string | null
           aceito_por?: string | null
@@ -296,6 +301,7 @@ export type Database = {
           status: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           confirmado_em?: string | null
           confirmado_por?: string | null
@@ -364,6 +370,7 @@ export type Database = {
           valor: number
           veiculo_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cliente_id?: string | null
           confirmado_em?: string | null
@@ -445,6 +452,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -471,6 +479,7 @@ export type Database = {
           status: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           ano?: number | null
           capacidade?: number
